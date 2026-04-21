@@ -1,0 +1,35 @@
+\onehalfspacing
+\phantomsection % this is to manually fix anchor
+\addcontentsline{toc}{section}{\textit{Abstract}} 
+{\fontsize{16pt}{30pt}\selectfont \noindent\textbf{Abstract}} \\
+{\fontsize{12pt}{18pt}\selectfont
+This project investigates the design and implementation of a local smart home hub that operates
+independently of external cloud services. The main motivation was to address common weaknesses of
+commercial smart home platforms, including Internet dependence, increased control latency, privacy
+risks, and limited interoperability between heterogeneous devices. To achieve this, a local-first
+architecture was developed using a Raspberry Pi as the central hub, the Mosquitto MQTT broker as
+the messaging backbone, and Home Assistant as the application and automation platform.
+
+The implemented system integrates both Wi-Fi and Zigbee communication paths within the same local
+ecosystem. On the Wi-Fi side, an ESP8266 running Tasmota was connected to a DHT11 temperature and
+humidity sensor and an SSD1306 OLED display, publishing environmental telemetry to the MQTT broker
+in JSON format. On the Zigbee side, a Zigbee USB dongle was installed on the Raspberry Pi to
+enable coordinator functionality, while an ESP32-C6 was configured as a Zigbee end device to
+transmit sensor data. Telemetry from both subsystems was successfully integrated into Home
+Assistant, where it was represented as entities, visualized through a Lovelace dashboard, and used
+in local automation logic.
+
+The project successfully developed and deployed a low-cost, privacy-oriented smart home platform by leveraging open-source software and commodity hardware. The final system achieved local message
+routing, multi-protocol device integration, entity-level monitoring in Home Assistant, and
+automation that remained functional within the local network. Overall, the project implemented a
+resilient and extensible local smart home architecture based on MQTT, Zigbee, and Home Assistant.
+
+}
+\vspace{0.5cm}
+\addcontentsline{toc}{section}{\textit{Keywords}}
+{\fontsize{16pt}{30pt}\selectfont \noindent\textbf{Keywords}}
+\vspace{0.5cm}
+{\fontsize{12pt}{18pt}\selectfont
+Smart Home Hub, MQTT, Zigbee, Raspberry Pi, Home Assistant, Local Automation
+
+}

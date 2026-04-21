@@ -1,0 +1,465 @@
+\section*{Chapter 3: Design and Implementation}
+\phantomsection \setcounter{section}{3} \setcounter{subsection}{0}
+\addcontentsline{toc}{section}{\textit{Chapter 3: Design and Implementation}}
+
+\subsection{Design Objectives and Requirements}
+The design of the proposed system was guided by the limitations identified in the previous
+chapters, namely cloud dependence, fragmented device ecosystems, and the need for reliable local
+automation. Rather than developing an isolated sensor demonstration, the project aimed to build a
+coherent smart home platform in which sensing, communication, visualization, and control were all
+handled inside the local area network. As a result, the implementation was driven by five core
+objectives.
+
+First, the system had to be \textit{local-first}. All essential services, including message routing,
+state updates, and automation logic, were required to remain operational even if the external
+Internet connection became unavailable. Second, the system had to support \textit{heterogeneous
+device integration}. Since smart home environments commonly contain both Wi-Fi based and low-power
+sensor nodes, the architecture was designed to accommodate both MQTT-enabled devices and Zigbee
+devices in a unified platform. Third, the system needed to provide \textit{low-latency local
+communication}, making it suitable for event-driven automations and near-real-time environmental
+monitoring \cite{bender2021}. Fourth, the design had to maintain \textit{privacy and security} by
+limiting data exposure to the LAN and applying authentication and access control at the broker
+level \cite{lakshminarayana2024,patel2020}. Finally, the implementation had to remain \textit{easy
+to extend and maintain}, so that additional devices and automation rules could be added without
+fundamentally restructuring the platform.
+
+Table~\ref{tab:design_objectives} summarizes how these design goals were translated into concrete
+implementation choices in the final system.
+
+{\footnotesize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.2}
+\begin{table}[htbp]
+    \centering
+    \begin{tabular}{|p{3.0cm}|p{5.0cm}|p{5.2cm}|}
+        \hline
+        \textbf{Design objective} & \textbf{Rationale} & \textbf{Implementation in this project} \\
+        \hline
+        Local-first operation & Core services should remain available without cloud dependence. & Raspberry Pi hosts Mosquitto, Home Assistant, and the Zigbee coordinator locally inside the LAN. \\
+        \hline
+        Heterogeneous device integration & The platform should support more than one IoT communication technology. & MQTT over Wi-Fi and Zigbee were integrated into the same control platform. \\
+        \hline
+        Low-latency local communication & Sensor updates and automation responses should occur promptly. & Local message routing was handled through Mosquitto MQTT and local Zigbee communication paths. \\
+        \hline
+        Privacy and security & Sensitive household data should remain local and access should be controlled. & Broker authentication, controlled topic access, and LAN-based processing were used. \\
+        \hline
+        Extensibility and maintainability & The system should be easy to expand with additional nodes and rules. & Home Assistant entity abstraction and modular edge-node design were used to support later expansion. \\
+        \hline
+    \end{tabular}
+    \caption{Mapping between the system design objectives and the implemented architecture.}
+    \label{tab:design_objectives}
+\end{table}
+}
+
+These objectives were translated into practical implementation requirements. The Raspberry Pi was
+selected as the central host because it could support both service orchestration and protocol
+integration on a single low-cost platform. MQTT was adopted as the main local messaging mechanism
+for Wi-Fi based devices, while Zigbee was introduced to extend the system toward low-power sensor
+networking \cite{zohourian2023}. Home Assistant was chosen as the application layer because it
+offers both visualization and automation capabilities while remaining compatible with local
+operation \cite{bylieva2020}. The remainder of this chapter describes how these design objectives
+were translated into a working implementation.
+
+\subsection{Overall System Architecture}
+The completed system follows a layered architecture composed of a hardware layer, a communication
+layer, and an application layer. This separation was adopted to keep device-specific logic,
+message transport, and user-facing services conceptually distinct while still allowing them to
+operate as a single local smart home ecosystem.
+
+Figure~\ref{fig:system_architecture} illustrates the overall architecture of the implemented
+system, including the Raspberry Pi hub, the Wi-Fi MQTT path, the Zigbee path, and the Home
+Assistant application layer.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.92\textwidth]{figures/1.png}
+    \caption{Conceptual architecture of the local-first smart home system.}
+    \label{fig:system_architecture}
+\end{figure}
+
+At the centre of the architecture is the Raspberry Pi, which acts as the physical host of the
+local hub. It provides the execution environment for the Mosquitto MQTT broker and Home Assistant,
+and it also serves as the access point for the Zigbee coordinator through a Zigbee USB dongle.
+This makes the Raspberry Pi the central integration node of the system. Instead of allowing each
+device to communicate independently with remote services, both Wi-Fi and Zigbee devices deliver
+their state information toward the local hub, where it is processed, visualized, and used for
+automation.
+
+The hardware layer contains the sensing and edge nodes. On the Wi-Fi side, an ESP8266 running
+Tasmota collects data from a DHT11 temperature and humidity sensor and provides immediate local
+feedback through an SSD1306 OLED display. On the Zigbee side, an ESP32-C6 operates as a Zigbee
+end device and transmits its sensor data through the Zigbee network to the Raspberry Pi
+coordinator. Although these nodes use different wireless protocols, both ultimately feed telemetry
+into the same local control platform.
+
+The communication layer is responsible for moving information between devices and services. For
+the Wi-Fi subsystem, this layer is implemented through MQTT topics managed by the Mosquitto
+broker. For the Zigbee subsystem, it is implemented through the Zigbee network formed by the USB
+coordinator and the ESP32-C6 end device. At the application layer, Home Assistant receives and
+normalizes the incoming data, represents it as entities, and exposes it through a Lovelace
+dashboard and automation rules. This architecture allows the system to combine multi-protocol
+connectivity with centralized local management, which is one of the principal goals of the
+project.
+
+\subsection{Hardware Platform and Node Roles}
+The hardware used in this project was selected to balance cost, accessibility, and functional
+coverage. The Raspberry Pi was chosen as the hub platform because it offers sufficient computing
+resources to host multiple local services while remaining widely available and suitable for edge
+deployment. In this implementation, the Raspberry Pi performs three critical roles: it runs the
+local MQTT broker, hosts the Home Assistant platform, and provides connectivity to the Zigbee USB
+coordinator. In effect, it serves as the control and integration centre of the entire smart home
+system.
+
+For the Wi-Fi based subsystem, an ESP8266 was used as an edge node. The device was flashed with
+Tasmota firmware to simplify deployment and reduce the need for repeated low-level firmware
+development. A DHT11 sensor was connected to the ESP8266 to measure environmental temperature and
+humidity, while an SSD1306 OLED module was attached over the I\textsuperscript{2}C bus to display
+local status information. This node therefore fulfilled two purposes simultaneously: it acted as a
+sensor interface for MQTT telemetry, and it provided direct local feedback at the physical device.
+The use of Tasmota also enabled straightforward configuration of Wi-Fi credentials, MQTT broker
+parameters, and GPIO mapping through a web interface rather than through repeated recompilation.
+
+To extend the system beyond Wi-Fi, a Zigbee USB dongle was attached to the Raspberry Pi and
+configured as the Zigbee coordinator. This addition enabled the Raspberry Pi to create and manage a
+local Zigbee network, allowing the project to support a second wireless protocol optimized for
+low-power and low-rate sensing \cite{zohourian2023}. An ESP32-C6 was then flashed with firmware to
+simulate a Zigbee end device. Acting as a Zigbee sensor node, the ESP32-C6 transmitted the data
+from its connected sensors to the coordinator running on the Raspberry Pi. The successful
+deployment of this node extended the project beyond a single-protocol architecture and integrated
+both Wi-Fi and Zigbee sensing paths within the same local system.
+
+The role assignment across these devices was therefore explicit and complementary. The Raspberry
+Pi served as the hub and orchestration platform, the ESP8266 provided MQTT-based Wi-Fi sensing and
+local display, and the ESP32-C6 contributed Zigbee-based sensing through the coordinator. This
+clear division of responsibilities simplified both debugging and system expansion, because each
+node had a well-defined purpose within the overall architecture.
+
+This division of responsibilities is summarized in Table~\ref{tab:hardware_roles}.
+
+{\footnotesize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.2}
+\begin{table}[htbp]
+    \centering
+    \begin{tabular}{|p{2.8cm}|p{2.7cm}|p{4.1cm}|p{3.8cm}|}
+        \hline
+        \textbf{Component} & \textbf{Protocol / role} & \textbf{Main function} & \textbf{Contribution to overall system} \\
+        \hline
+        Raspberry Pi & Local hub & Hosts Mosquitto, Home Assistant, and the Zigbee USB coordinator interface. & Central integration, message routing, visualization, and automation. \\
+        \hline
+        ESP8266 with Tasmota & Wi-Fi / MQTT edge node & Reads DHT11 data and provides local OLED feedback. & Supplies MQTT telemetry for sensing and local monitoring. \\
+        \hline
+        DHT11 + SSD1306 OLED & Sensor and local display peripherals & Measure environmental state and show local device output. & Provide physical sensing input and immediate local feedback. \\
+        \hline
+        Zigbee USB dongle & Zigbee coordinator & Forms and manages the Zigbee network on the Raspberry Pi side. & Enables integration of low-power Zigbee devices into the hub. \\
+        \hline
+        ESP32-C6 & Zigbee end device & Publishes temperature and humidity data through the Zigbee network. & Extends the system to multi-protocol sensing and entity integration. \\
+        \hline
+    \end{tabular}
+    \caption{Hardware components and their roles in the implemented system.}
+    \label{tab:hardware_roles}
+\end{table}
+}
+
+\subsection{MQTT-Based Wi-Fi Subsystem}
+The Wi-Fi subsystem was implemented around the MQTT protocol, which was selected because of its
+lightweight publish/subscribe model and its suitability for constrained IoT devices
+\cite{bender2021,h2023mqttbp}. In this subsystem, the ESP8266 does not communicate directly with
+Home Assistant or any cloud endpoint. Instead, it publishes telemetry data to the Mosquitto broker
+running on the Raspberry Pi. Home Assistant then subscribes to the relevant topics and converts
+the received payloads into entities that can be visualized and used in local automations.
+
+\subsubsection{Wi-Fi Node Configuration}
+The configuration of the ESP8266 followed a structured process. After flashing Tasmota, the device
+was connected to the local Wi-Fi network and configured to use the Raspberry Pi as its MQTT host.
+The connection parameters included the broker IP address, port number, and the required username
+and password. GPIO mappings were then assigned so that the DHT11 data line and the OLED display
+interface could be recognized by the firmware. This allowed the edge node to perform both
+environmental sensing and local visual feedback at the device level.
+
+The use of Tasmota simplified the implementation significantly. Wi-Fi credentials, MQTT settings,
+and hardware mappings could be adjusted through a browser-accessible configuration interface rather
+than through repeated firmware modification. This made iterative testing more efficient and reduced
+deployment overhead during the implementation stage.
+
+Figure~\ref{fig:tasmota_panel} shows the Tasmota configuration interface used during deployment of
+the ESP8266 Wi-Fi node.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.80\textwidth]{figures/Tasmota配置面板.png}
+    \caption{Tasmota configuration panel used for ESP8266 setup and MQTT-related device configuration.}
+    \label{fig:tasmota_panel}
+\end{figure}
+
+\subsubsection{MQTT Topic Design and Payload Structure}
+The messaging layer was organized so that different categories of information were separated into
+different MQTT topic functions. Telemetry data was published through telemetry topics, while device
+availability and state-awareness were represented through separate topic paths. This topic design
+is beneficial because it prevents raw sensor values, online/offline status, and control-related
+messages from being mixed into a single undifferentiated stream.
+
+The sensor payload itself was encoded in JSON. This made it possible to publish multiple related
+values, such as temperature and humidity, together with their timestamp and unit information. A
+representative telemetry payload used by the ESP8266 took the following form:
+\begin{lstlisting}
+{
+  "Time": "2026-02-20T15:30:00",
+  "DHT11": {
+    "Temperature": 26.5,
+    "Humidity": 55.0
+  },
+  "TempUnit": "C"
+}
+\end{lstlisting}
+
+This structure was chosen because it is compact, machine-readable, and straightforward to parse in
+Home Assistant. It also supports future extensibility, since additional fields could be added to
+the same payload model without redesigning the communication mechanism.
+
+\subsubsection{Broker Configuration and State Management}
+The Mosquitto broker was configured as the single messaging hub for the Wi-Fi subsystem. This
+centralized design simplified coordination because publishers and subscribers did not need direct
+knowledge of each other. To improve the security of the local deployment, the broker was
+configured with username and password authentication, and topic access restrictions were applied
+through broker-side policy. These decisions align with the literature, which emphasizes that even
+local MQTT deployments benefit from explicit authentication and structured access control
+\cite{lakshminarayana2024,patel2020}.
+
+Additional MQTT features were also incorporated to improve reliability. Retained messages were used
+to ensure that the latest known state could be delivered immediately to subscribers that rejoined
+the broker after a restart. Availability messages and Last Will and Testament (LWT) were
+configured so that the platform could detect when a device disconnected unexpectedly. These
+features are especially important in home automation systems, where stale device state may lead to
+incorrect assumptions by the control platform.
+
+\subsubsection{Entity Mapping in Home Assistant}
+Once the telemetry reached the broker, Home Assistant subscribed to the relevant topics and parsed
+the JSON payloads into application-level entities. In practical terms, one MQTT message could be
+mapped into multiple smart home entities, such as a temperature sensor and a humidity sensor. This
+mapping stage converted low-level transport data into meaningful semantic objects that could be
+displayed on the Lovelace dashboard and referenced by automation rules.
+
+Through this entity mapping process, the Wi-Fi subsystem became part of the higher-level smart home
+control model rather than remaining a simple network demonstration. The MQTT path therefore served
+not only as a communication channel, but as a structured and reusable data source for the local
+automation platform.
+
+\subsection{Zigbee Network Expansion and Integration}
+The introduction of Zigbee was a major architectural extension of the project rather than a minor
+hardware addition. The original Wi-Fi/MQTT path provided an effective method for connecting powered
+devices and MQTT-capable sensor nodes, but it did not fully address the broader smart home
+requirement for low-power sensor networking. Zigbee was therefore added to extend the system
+toward a more realistic heterogeneous smart home architecture, where different wireless protocols
+coexist according to the needs of different device classes \cite{asadullah2016,zohourian2023}.
+
+\subsubsection{Coordinator Setup on the Raspberry Pi}
+Implementation began by installing a Zigbee USB dongle on the Raspberry Pi and configuring it to
+operate as the Zigbee coordinator. In a Zigbee network, the coordinator is responsible for forming
+the network, managing node admission, and maintaining the logical centre of the device topology.
+By enabling coordinator functionality on the Raspberry Pi, the local hub gained the ability to
+receive and manage Zigbee traffic in addition to its existing MQTT responsibilities. This
+effectively transformed the Raspberry Pi from a local MQTT hub into a broader multi-protocol smart
+home hub.
+
+\subsubsection{Zigbee End Device Join Process}
+The Zigbee end-device side of the implementation was realized using an ESP32-C6. This
+microcontroller was flashed with firmware to emulate a Zigbee sensor device and was connected to
+the relevant sensing hardware. After the coordinator on the Raspberry Pi had formed the network,
+the ESP32-C6 was configured to discover and join that network as an end device.
+
+The join procedure was a key implementation step because it verified that the USB coordinator, the
+ESP32-C6 firmware, and the surrounding Zigbee configuration were all functioning correctly. A
+successful join established a working Zigbee subsystem rather than merely assembling
+Zigbee-capable hardware.
+
+The custom ESP32-C6 firmware also makes the end-device role explicit at source-code level. As
+shown in Listing~\ref{lst:esp32c6_zigbee_setup}, the program instantiates a
+\texttt{ZigbeeTempSensor}, assigns a manufacturer/model identifier, enables an additional humidity
+sensor cluster, registers the endpoint with the Zigbee stack, and finally starts the Zigbee
+subsystem. In practical terms, these steps define the node as a Zigbee temperature and humidity
+device before it is admitted to the coordinator-managed network.
+\begin{lstlisting}[language=C++,caption={Core Zigbee end-device setup used on the ESP32-C6},label={lst:esp32c6_zigbee_setup}]
+#include "Zigbee.h"
+#include "DHT.h"
+
+#define DHTPIN 4
+#define DHTTYPE DHT11
+DHT dht(DHTPIN, DHTTYPE);
+
+ZigbeeTempSensor zbTempSensor(10);
+
+void setup() {
+  dht.begin();
+  zbTempSensor.setManufacturerAndModel("DIY_Sensor", "DHT11_Temp_Hum");
+  zbTempSensor.setMinMaxValue(0, 50);
+  zbTempSensor.setTolerance(1);
+  zbTempSensor.addHumiditySensor(0, 100, 1);
+  Zigbee.addEndpoint(&zbTempSensor);
+  Zigbee.begin();
+}
+\end{lstlisting}
+
+\subsubsection{Zigbee Sensor Data Flow and Entity Integration}
+Once the ESP32-C6 had joined the network, it transmitted sensor telemetry through the Zigbee link
+to the coordinator on the Raspberry Pi. The resulting data flow therefore followed the path:
+Zigbee end device $\rightarrow$ Zigbee coordinator $\rightarrow$ Home Assistant entity layer. This
+was one of the most important achievements of the project, because the Zigbee data did not remain
+confined to the coordinator itself. Instead, it was promoted into the same application-level
+environment used by the MQTT subsystem.
+
+After integration, the Zigbee-originated values appeared as entities in Home Assistant and could be
+visualized alongside the MQTT-based entities. This meant that Zigbee sensing became part of the
+operational smart home model rather than a separate technical experiment. From the perspective of
+the dashboard and the automation engine, the lower-level protocol distinction had effectively been
+abstracted away.
+
+The reporting logic in the ESP32-C6 code is equally straightforward. The firmware reads the DHT11
+sensor periodically, checks for invalid samples, and then updates the Zigbee temperature and
+humidity attributes through the device endpoint, as shown in Listing~\ref{lst:esp32c6_zigbee_loop}.
+This implementation detail is important because it links the physical sensor interface directly to
+the Zigbee entity model that ultimately appears in Home Assistant.
+\begin{lstlisting}[language=C++,caption={Periodic sensor update logic in the ESP32-C6 firmware},label={lst:esp32c6_zigbee_loop}]
+void loop() {
+  delay(10000);
+
+  float humidity = dht.readHumidity();
+  float temperature = dht.readTemperature();
+
+  if (isnan(humidity) || isnan(temperature)) {
+    return;
+  }
+
+  zbTempSensor.setTemperature(temperature);
+  zbTempSensor.setHumidity(humidity);
+}
+\end{lstlisting}
+
+\subsubsection{Advantages of Zigbee Integration in the Final System}
+From a system design perspective, this extension is significant for several reasons. First, it
+allows the proposed architecture to support heterogeneous communication technologies without losing
+centralized management. Second, it increases the practical relevance of the project, because
+many real-world smart home deployments rely on a mixture of Wi-Fi devices and low-power
+mesh-networked sensors. Third, it provides a communication path better suited to future low-power
+sensing nodes than Wi-Fi alone.
+
+By integrating Zigbee into the same Raspberry Pi based control platform, the project implements a
+local-first smart home architecture that is both privacy-aware and protocol-flexible. Zigbee
+therefore complements MQTT over Wi-Fi rather than competing with it, allowing the final system to
+support a broader class of smart home devices.
+
+\subsection{Home Assistant Integration and Dashboard Design}
+Home Assistant was used as the application layer of the system because it provides a practical
+environment for device abstraction, user interaction, and local automation \cite{bylieva2020}. In
+the implemented platform, Home Assistant did not merely display incoming data; it acted as the
+central service that transformed low-level telemetry into meaningful smart home entities. This
+included receiving MQTT-based sensor updates from the ESP8266 subsystem as well as exposing Zigbee
+originated sensor data after coordinator-side integration.
+
+For the MQTT subsystem, Home Assistant subscribed to the relevant broker topics and parsed the
+JSON-formatted payloads received from the ESP8266. The temperature and humidity values were then
+mapped to sensor entities, making them available in the dashboard and in automation logic. For the
+Zigbee subsystem, the data received through the Zigbee coordinator was similarly abstracted into
+entities, which ensured that both communication paths could be managed within the same application
+layer. This unified entity model is important because it hides protocol-level differences from the
+user and from the automation engine. In effect, Home Assistant became the normalization layer
+between heterogeneous devices and local control logic.
+
+The visualization layer was implemented through the Home Assistant Lovelace dashboard. The
+dashboard was designed to present environmental data in a clear and centralized form, allowing the
+user to monitor sensor values, device states, and overall system behaviour from a single interface.
+Although the hardware devices and communication methods differed, the dashboard provided a common
+view of the system as one integrated smart home platform. This design choice improved usability and
+supported the project objective of reducing fragmentation between device ecosystems.
+
+An additional benefit of Home Assistant was its role in system extensibility. Because entities from
+both MQTT and Zigbee sources could be incorporated into the same interface and automation rules,
+future devices can be added without redesigning the control platform from scratch. This means that
+the selected application layer supports not only the current prototype but also later expansion
+toward a larger smart home deployment.
+
+\subsection{Local Automation Logic}
+Automation is the stage at which the value of a local smart home platform becomes most visible,
+because it translates sensed data into autonomous physical actions. In this
+project, Home Assistant was used to implement local automation logic based on the environmental
+telemetry collected from the sensor nodes. A representative scenario involved monitoring indoor
+temperature and automatically triggering a connected appliance when the measured value exceeded a
+predefined threshold. This type of automation reflects a typical smart home use case while also
+providing a practical means of evaluating local responsiveness.
+
+\subsubsection{Automation Design Principles}
+The automation subsystem was designed around four principles: local execution, event-driven
+behaviour, entity-level abstraction, and protocol-independent logic. Local execution ensured that
+the rules continued to function inside the LAN without dependence on external cloud services.
+Event-driven behaviour ensured that a change in sensor state could immediately influence the system
+response. Entity-level abstraction ensured that automations operated on Home Assistant entities
+rather than on raw packets or protocol-specific messages. Protocol-independent logic meant that the
+same automation framework could make use of both MQTT-based and Zigbee-based sensor information.
+
+\subsubsection{Rule Structure and Trigger Logic}
+The automation logic followed a straightforward structure of trigger, optional condition, and
+action. Sensor data, once received and mapped into Home Assistant entities, was continuously
+evaluated against threshold conditions. If the trigger condition was satisfied, Home Assistant
+executed a local action through the relevant device entity or control topic. In abstract form, the
+rule can be summarized as:
+\begin{lstlisting}
+Trigger: temperature entity rises above threshold
+Condition: optional environmental or device constraints
+Action: activate the target appliance or switch
+\end{lstlisting}
+
+This threshold-based design was intentionally chosen because it is easy to verify and clearly shows
+how the system moves from passive sensing to active environmental control.
+
+\subsubsection{Implementation in Home Assistant}
+In Home Assistant, the automation rule was implemented directly on the entity model generated from
+the sensing subsystem. A typical implementation used a numeric-state trigger attached to a
+temperature sensor entity and then called a switch service to activate a connected appliance. A
+representative rule structure is shown below:
+\begin{lstlisting}
+alias: "Auto Cool Down"
+trigger:
+  - platform: numeric_state
+    entity_id: sensor.room_temperature
+    above: 28
+action:
+  - service: switch.turn_on
+    target:
+      entity_id: switch.air_conditioner_plug
+mode: single
+\end{lstlisting}
+
+This implementation method is important because it does not directly depend on whether the
+underlying sensor value originated from MQTT over Wi-Fi or from Zigbee. As long as the value is
+available as an entity in Home Assistant, it can participate in the same rule framework.
+
+\subsubsection{Role of Automation in the Overall System}
+Because the entire chain of sensing, message transport, state evaluation, and actuation remained
+within the local network, the system avoided the uncertainty and added latency associated with
+cloud-dependent smart home services. This directly supported the project's design objective of
+WAN-independent operation.
+
+The automation layer also benefited from the state-awareness mechanisms configured elsewhere in the
+system. MQTT retained messages and LWT helped Home Assistant maintain a more accurate understanding
+of whether a Wi-Fi device was online and what its latest known state was. Likewise, integration of
+Zigbee entities into Home Assistant ensured that Zigbee-originated sensor data was not treated as a
+separate experimental stream, but as part of the same operational environment used for monitoring
+and decision-making. The automation subsystem therefore served as the functional convergence point
+of the entire design, linking hardware sensing, local communication, and user-defined logic into a
+single local smart home workflow.
+
+\subsection{Chapter Summary}
+This chapter has presented the design rationale and implementation of the proposed local smart home
+hub. The system was built around a Raspberry Pi that hosted the Mosquitto broker, Home Assistant,
+and Zigbee coordinator access, thereby functioning as the integration core of the platform. On the
+Wi-Fi side, an ESP8266 running Tasmota collected environmental data from a DHT11 sensor and
+published it over MQTT while also driving an OLED display for local feedback. On the Zigbee side, a
+Zigbee USB coordinator and an ESP32-C6 Zigbee end device extended the architecture toward
+multi-protocol sensing. Home Assistant unified these heterogeneous inputs at the application layer
+and enabled dashboard visualization and local automation.
+
+Taken together, the implementation delivers a local-first smart home architecture constructed using
+low-cost hardware and open-source software while still supporting heterogeneous device integration
+and practical automation. The next chapter evaluates the behaviour of the system
+and discusses the implementation results, performance characteristics, and technical challenges
+encountered during testing.

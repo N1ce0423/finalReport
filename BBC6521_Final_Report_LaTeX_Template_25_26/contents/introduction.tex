@@ -1,0 +1,91 @@
+\section*{Chapter 1: Introduction}
+\setcounter{section}{1} \setcounter{subsection}{0}
+\phantomsection \addcontentsline{toc}{section}{\textit{Chapter 1: Introduction}}
+
+\subsection{Project Overview and Motivation}
+The rapid growth of the Internet of Things (IoT) has transformed conventional domestic spaces
+into data-driven smart environments capable of monitoring temperature, lighting, occupancy, and
+the state of household appliances. Modern smart home systems promise convenience, energy
+efficiency, and improved quality of life by allowing users to monitor and automate their physical
+environment through interconnected sensors and actuators \cite{asadullah2016}. However, despite
+their popularity, many commercial smart home ecosystems remain strongly dependent on
+cloud-centric architectures and vendor-specific services \cite{obaid2021}.
+
+This dependence creates several practical and technical limitations. First, the responsiveness of
+device control often depends on Internet connectivity and the availability of third-party servers,
+which can increase latency and reduce predictability. Second, cloud dependence weakens system
+resilience, because essential automation logic may fail during wide-area network outages even when
+all devices inside the home remain functional. Third, external processing of telemetry data raises
+significant privacy concerns, since routine information such as room occupancy, temperature
+patterns, or device usage may reveal aspects of daily behaviour. These issues motivate the design
+of smart home systems that prioritize local control, data sovereignty, and protocol interoperability
+instead of remote service dependence.
+
+The present project addresses these limitations by designing and implementing a local smart home
+hub built around a Raspberry Pi, the MQTT protocol, and Home Assistant. The goal is to create a
+privacy-aware, offline-capable system in which device communication, monitoring, and automation
+remain inside the local area network (LAN). By moving the control logic to the edge of the home
+network, the proposed system aims to deliver lower dependence on external infrastructure while
+retaining flexibility for heterogeneous device integration.
+\subsection{Technical Context}
+This project lies at the intersection of embedded systems, wireless networking, and local service
+orchestration. Its technical foundation is based on the observation that no single protocol is
+ideal for all smart home devices. MQTT is widely adopted as a lightweight messaging protocol for
+resource-constrained IoT systems because its publish/subscribe model decouples producers from
+consumers and supports efficient asynchronous communication \cite{bender2021}. In parallel,
+Zigbee remains an important technology for low-power sensing because it supports energy-efficient
+operation and mesh-based network extension \cite{zohourian2023}. At the application layer, Home
+Assistant provides a practical local platform for device management, entity modelling, and
+automation, allowing heterogeneous devices to be represented through a unified interface
+\cite{bylieva2020}.
+
+Accordingly, the system developed in this project combines multiple layers of technology. The
+hardware layer includes a Raspberry Pi as the local hub, Wi-Fi based microcontrollers for
+MQTT-enabled sensing and display, and Zigbee-capable nodes for low-power data transmission. The
+messaging layer is centred on a Mosquitto MQTT broker, while the application layer is handled by
+Home Assistant. Together, these components form an offline-capable architecture that can support
+real-time environmental sensing, local visualization, and automated device control without relying
+on proprietary cloud services.
+\subsection{System Functionality and Objectives}
+As an implementation-focused project, the primary objective is to develop a fully functional local
+smart home control hub using accessible hardware and open-source software. More specifically, the project focuses on building a Raspberry Pi based platform capable of integrating heterogeneous devices, supporting local automation, and ensuring continuous operation during Internet outages. To achieve this, the
+system is designed around the following core functionalities:
+\begin{itemize}
+	\item Centralized Message Brokerage: Hosts a local MQTT broker (Mosquitto) that acts as the single point of contact for all heterogeneous IoT nodes.
+	\item Multi-Protocol Integration: Seamlessly aggregates real-time environmental data over both Wi-Fi and Zigbee protocols into a single, unified ecosystem.
+	\item Automated Climate and State Control: Executes complex, localized automation sequences (such as activating appliances based on sensor input) with near-instantaneous response times, eliminating the latency inherent to cloud-based processing.
+	\item WAN-Independent Resilience: Maintains 100\% operational capacity and automated control logic even during complete wide-area network (WAN) outages.
+\end{itemize}
+
+Beyond these functional goals, the project also has several non-functional objectives. These
+include maintaining low end-to-end latency, supporting secure local communication through broker
+authentication and controlled topic access, and enabling straightforward extensibility for future
+devices. The project is therefore both a practical implementation and an evaluation of the
+feasibility of a local-first smart home architecture.
+\subsection{Personal Contributions and Achievements}
+To realize this localized hub, a complete end-to-end architecture was engineered from the sensor
+layer to the graphical control interface. The work carried out in this project covers infrastructure
+deployment, edge device integration, local communication design, and automation implementation. The
+main contributions and achievements are summarized as follows:
+\begin{itemize}
+	\item Infrastructure Deployment: Configured a Raspberry Pi with a static network environment and deployed the Mosquitto MQTT Broker, implementing robust Access Control Lists (ACLs) and authentication to prevent unauthorized local access.
+	\item Wi-Fi Edge Node Development: Flashed Tasmota firmware onto an ESP8266 microcontroller, mapping hardware GPIO pins to interface with a DHT11 temperature/humidity sensor and an I2C-based SSD1306 OLED display for real-time local feedback.
+	\item Zigbee Network Engineering: Expanded the system into a multi-protocol hub by deploying a Zigbee USB gateway on the Raspberry Pi. Furthermore, I programmed an ESP32-C6 microcontroller with custom firmware to simulate a Zigbee end device, successfully transmitting sensor telemetry across a local mesh network to the central coordinator.
+	\item State Management Implementation: Configured advanced MQTT features, including Retained Messages and Last Will and Testament (LWT), to ensure immediate state recovery and fault detection upon device or hub restarts.
+	\item System Integration and UI Design: Utilized Home Assistant as the central intelligence node to parse JSON payloads from edge devices, designed a customized Lovelace dashboard for data visualization, and programmed automated logic to autonomously regulate indoor climate conditions based on sensor feedback.
+\end{itemize}
+
+Taken together, these contributions move the project beyond a conceptual prototype into a
+functioning local smart home platform. In particular, the addition of a Zigbee USB
+coordinator and an ESP32-C6 based Zigbee sensor node extends the project from a purely Wi-Fi/MQTT
+implementation into a heterogeneous multi-protocol system, which is one of its principal technical
+strengths.
+\subsection{Report Structure}
+The remainder of this report is organized as follows. Chapter 2 reviews the technical background
+and related literature on smart home architectures, MQTT communication, Zigbee networks, Home
+Assistant, and the associated security and privacy issues. Chapter 3 presents the design and
+implementation of the proposed system, including the hardware architecture, software components,
+communication logic, and integration workflow across Wi-Fi and Zigbee devices. Chapter 4 discusses
+the implementation results, system behaviour, and technical observations obtained during testing and
+evaluation. Finally, Chapter 5 concludes the report by summarizing the main outcomes of the
+project, reflecting on its limitations, and outlining possible directions for future work.

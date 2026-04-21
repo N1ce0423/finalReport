@@ -1,0 +1,74 @@
+\section*{Chapter 5: Conclusion and Further Work}
+\phantomsection \setcounter{section}{5} \setcounter{subsection}{0}
+\addcontentsline{toc}{section}{\textit{Chapter 5: Conclusion and Further Work}}
+
+\subsection{Conclusion}
+This project successfully designed and implemented a local smart home hub that operates
+independently of external cloud services. By combining a Raspberry Pi, the Mosquitto MQTT broker,
+Home Assistant, and heterogeneous edge devices, the project implemented a practical smart home
+platform using low-cost hardware and open-source software while preserving local control and data
+privacy.
+
+The completed system achieved several important outcomes. First, it established a fully local
+communication and management architecture in which sensing, message routing, entity abstraction,
+visualization, and automation all remained within the local area network. Second, it successfully
+integrated both MQTT over Wi-Fi and Zigbee within a single platform, allowing devices
+using different IoT communication technologies to coexist within the same smart home environment.
+Third, it supported not only environmental monitoring, but also real household automation based on
+local sensor state and automation logic in Home Assistant.
+
+Taken together, these results mean that the project delivered a privacy-oriented, resilient, and
+extensible local-first smart home architecture. The project therefore meets its main goal of
+providing a viable alternative to cloud-dependent domestic IoT ecosystems, while also implementing
+the practical combination of local automation and multi-protocol device integration.
+
+\subsection{Reflection}
+This project provided valuable experience in both technical implementation and system-level
+engineering. At the technical level, it strengthened my understanding of embedded IoT development,
+MQTT-based messaging, Zigbee networking, Raspberry Pi service deployment, and Home Assistant based
+automation design. Rather than working with these technologies in isolation, I learned how they
+interact as parts of a complete operational system. This was particularly important in moving from
+simple sensor connectivity toward a platform capable of practical home automation.
+
+One of the most important lessons from the project is that building a smart home system is not only
+about making devices communicate. The more difficult challenge lies in ensuring reliable state
+tracking, stable reconnection behaviour, protocol interoperability, and maintainable integration
+between hardware and software layers. Issues such as device downtime, delayed reconnection, and
+temporary state inconsistency showed that the engineering complexity of home automation is often
+found in robustness rather than in initial connectivity. This project therefore improved my
+appreciation of reliability as a central design concern in real IoT systems.
+
+The project also reinforced broader professional awareness regarding privacy and responsible system
+design. Because smart home platforms can reveal detailed information about domestic behaviour, it is
+important to treat local data handling, access control, and system resilience as ethical as well as
+technical issues. Designing a local-first architecture made these considerations more concrete and
+helped me better understand how engineering decisions can directly affect user trust, safety, and
+control over personal data.
+
+\subsection{Further work}
+Although the current implementation is functional and already delivers local smart home automation,
+there are several clear opportunities for further development. One important direction is
+larger-scale deployment. The present system implements the architecture with a
+limited number of nodes, but future work could extend the platform to multiple rooms and a larger
+mix of Wi-Fi and Zigbee devices in order to evaluate scalability more comprehensively.
+
+Another important extension would be more quantitative performance analysis. While the project has
+shown that the system behaves responsively in practice, future work could measure end-to-end
+latency, reconnection time, delivery reliability, and automation consistency under more controlled
+test conditions. Such measurements would provide stronger evidence for comparing local-first
+automation with cloud-dependent alternatives.
+
+Security hardening also remains an important area for improvement. Future versions of the system
+could introduce stronger transport protection, more granular broker access policies, and more
+formalized device provisioning procedures. Similarly, reliability could be improved through better
+fault recovery mechanisms, more advanced state synchronization, and expanded monitoring of node
+availability.
+
+Finally, the home automation logic itself can be made more sophisticated. Instead of relying mainly
+on threshold-triggered behaviour, future work could explore multi-condition automation, context
+aware rules, longer-term data analysis, and richer interaction between Zigbee and MQTT based
+devices. With these extensions, the system could evolve from a successful prototype into a more
+complete and deployment-ready local smart home platform.
+
+\vspace{\baselineskip}
+\noindent\textbf{NOTE: The total length of the report up to this point should be between 30 and 50 pages.}

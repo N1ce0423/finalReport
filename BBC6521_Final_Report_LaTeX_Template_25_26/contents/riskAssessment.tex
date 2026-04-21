@@ -1,0 +1,134 @@
+\section*{Risk and Environmental Impact Assessment}
+\setcounter{section}{6} \setcounter{subsection}{0}
+\phantomsection \addcontentsline{toc}{section}{\textit{Risk and Environmental Impact Assessment}}
+% Please use only \subsection*{} and \subsubsection*{} in this section. This suppresses the subsection numbering in the Table of Contents.
+
+\subsection*{Assessment Method}
+This project involved the design and implementation of a local-first smart home hub based on a
+Raspberry Pi, Mosquitto MQTT, Home Assistant, an ESP8266 Wi-Fi node, and an ESP32-C6 Zigbee node.
+Risk assessment was carried out in accordance with the BBC6521 handbook by assigning each event a
+likelihood score $(L)$ and a consequence score $(C)$, and then calculating the overall risk value
+as $R = L \times C$. The resulting score was interpreted using the handbook categories: low risk
+($1$--$3$), moderate risk ($4$--$6$), significant risk ($8$--$12$), and high risk ($15$--$25$).
+Separate assessments were carried out for risks that could affect project completion, cause harm
+to people or animals, cause environmental harm, or cause financial loss. Because this project used
+low-voltage embedded hardware and small-scale domestic automation, the most important risks were
+not catastrophic laboratory hazards, but implementation delays, unintended automation behaviour,
+equipment failure, energy use, and component replacement costs.
+
+\subsection*{Risks Affecting Successful Completion of the Project}
+The most important project-completion risks came from hardware dependence and the complexity of
+integrating multiple software and communication layers. The Raspberry Pi acted as the central hub,
+so failure of the platform, corruption of the SD card, or major service misconfiguration could
+disrupt the entire system. In addition, the project depended on successful interaction between
+MQTT, Zigbee, Home Assistant, local networking, and embedded firmware, which created a meaningful
+risk of delay during debugging and final integration.
+
+{\footnotesize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.2}
+\begin{center}
+\begin{tabular}{|p{3.7cm}|>{\centering\arraybackslash}p{0.7cm}|>{\centering\arraybackslash}p{0.7cm}|>{\centering\arraybackslash}p{0.8cm}|p{1.9cm}|p{5.0cm}|}
+    \hline
+    \textbf{Risk event} & \textbf{L} & \textbf{C} & \textbf{R} & \textbf{Rating} & \textbf{Mitigation / contingency} \\
+    \hline
+    Raspberry Pi failure, SD card corruption, or loss of core configuration files prevents full-system testing & 3 & 4 & 12 & Significant & Keep backup copies of code and configuration, export Home Assistant settings regularly, and maintain a recoverable SD card image where possible. \\
+    \hline
+    Software integration or configuration errors between Mosquitto, Home Assistant, Tasmota, and Zigbee services delay completion & 4 & 3 & 12 & Significant & Integrate the system incrementally, test each subsystem separately, document configuration changes, and use logs to isolate faults early. \\
+    \hline
+    Multi-protocol debugging and reconnection issues consume more time than expected near the submission deadline & 3 & 3 & 9 & Significant & Freeze non-essential features, prioritize core functionality, and retain a stable baseline configuration that can still be demonstrated and reported. \\
+    \hline
+\end{tabular}
+\end{center}
+}
+
+\subsection*{Risks of Harm to People and Animals}
+No live animals were used in this project, so there was no animal-specific experimental risk.
+However, hardware and software malfunction could still affect people through incorrect device
+wiring, overheating, or unsafe automation behaviour. The electronics used in the project were
+primarily low-voltage development devices, so the risk of severe injury was lower than in a
+mains-voltage system. Even so, unintended switching behaviour or poor wiring practice could still
+cause harm or create unsafe operating conditions, especially if an automated action were triggered
+unexpectedly.
+
+{\footnotesize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.2}
+\begin{center}
+\begin{tabular}{|p{3.7cm}|>{\centering\arraybackslash}p{0.7cm}|>{\centering\arraybackslash}p{0.7cm}|>{\centering\arraybackslash}p{0.8cm}|p{1.9cm}|p{5.0cm}|}
+    \hline
+    \textbf{Risk event} & \textbf{L} & \textbf{C} & \textbf{R} & \textbf{Rating} & \textbf{Mitigation / contingency} \\
+    \hline
+    Incorrect wiring, short circuit, or overheating during assembly and testing causes minor injury or equipment hazard & 2 & 3 & 6 & Moderate & Use only low-voltage power supplies, double-check wiring before powering the circuit, and avoid leaving prototype hardware unattended during early testing. \\
+    \hline
+    Automation logic or device state errors cause a connected appliance to activate unexpectedly & 2 & 4 & 8 & Significant & Test automations with safe loads first, keep manual override available, avoid unsupervised operation, and use conservative trigger thresholds and fail-safe defaults. \\
+    \hline
+    Sensor or communication failure produces misleading state information that leads to inappropriate user action & 2 & 3 & 6 & Moderate & Present device state clearly in Home Assistant, use retained messages and availability indicators, and verify important automations manually during evaluation. \\
+    \hline
+\end{tabular}
+\end{center}
+}
+
+\subsection*{Environmental Impact Assessment}
+The direct environmental impact of this project was limited because it used small-scale embedded
+hardware rather than industrial equipment. The main environmental considerations were electricity
+consumption from continuously running devices, unnecessary appliance operation caused by automation
+errors, and the eventual disposal of electronic components such as microcontrollers, sensors, and
+USB peripherals. These risks were moderate rather than severe, but they still require assessment
+because one of the motivations for the project was to create an efficient and privacy-preserving
+local smart home platform.
+
+{\footnotesize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.2}
+\begin{center}
+\begin{tabular}{|p{3.7cm}|>{\centering\arraybackslash}p{0.7cm}|>{\centering\arraybackslash}p{0.7cm}|>{\centering\arraybackslash}p{0.8cm}|p{1.9cm}|p{5.0cm}|}
+    \hline
+    \textbf{Risk event} & \textbf{L} & \textbf{C} & \textbf{R} & \textbf{Rating} & \textbf{Mitigation / contingency} \\
+    \hline
+    Continuous operation of the Raspberry Pi, wireless nodes, and supporting services increases electricity use & 4 & 1 & 4 & Moderate & Use low-power hardware, disable unnecessary services, and keep the platform limited to functions that are genuinely useful for local monitoring and automation. \\
+    \hline
+    Faulty automation leaves a connected device running longer than intended, increasing energy consumption & 2 & 2 & 4 & Moderate & Apply bounded automation rules, monitor device state, and test recovery behaviour after reconnection or sensor failure. \\
+    \hline
+    Replacement or disposal of failed components creates electronic waste & 2 & 2 & 4 & Moderate & Reuse components where possible, purchase only necessary hardware, and dispose of damaged electronics through appropriate recycling channels. \\
+    \hline
+\end{tabular}
+\end{center}
+}
+
+\subsection*{Financial Risk Assessment}
+Financial risk in this project was relatively limited because the platform was built from low-cost,
+commercially available hardware. Nevertheless, there was still a realistic possibility of monetary
+loss through damaged components, replacement purchases, or accidental damage to attached devices.
+This is particularly relevant because the Raspberry Pi, Zigbee dongle, and microcontrollers were
+all essential to the completed demonstration system, so their loss could create both direct cost
+and indirect schedule pressure.
+
+{\footnotesize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.2}
+\begin{center}
+\begin{tabular}{|p{3.7cm}|>{\centering\arraybackslash}p{0.7cm}|>{\centering\arraybackslash}p{0.7cm}|>{\centering\arraybackslash}p{0.8cm}|p{1.9cm}|p{5.0cm}|}
+    \hline
+    \textbf{Risk event} & \textbf{L} & \textbf{C} & \textbf{R} & \textbf{Rating} & \textbf{Mitigation / contingency} \\
+    \hline
+    Failure or accidental damage of key hardware requires replacement purchases & 2 & 2 & 4 & Moderate & Handle hardware carefully, avoid unnecessary rewiring, and keep project files backed up so replacement hardware can be configured quickly. \\
+    \hline
+    Incorrect wiring or unstable automation damages a connected peripheral or test device & 2 & 3 & 6 & Moderate & Test in stages, start with low-cost peripherals, and avoid connecting safety-critical or expensive loads during prototype evaluation. \\
+    \hline
+    Late component failure causes urgent repurchase or delivery cost near the deadline & 2 & 3 & 6 & Moderate & Complete integration early, preserve a working baseline system, and avoid depending on a single last-minute hardware configuration. \\
+    \hline
+\end{tabular}
+\end{center}
+}
+
+\subsection*{Overall Evaluation}
+The highest-risk items in this project were the threats to successful completion caused by central
+hub failure and by multi-platform software integration, both of which scored $R=12$ and therefore
+required urgent action. The most important safety-related risk was unintended automation behaviour,
+which scored $R=8$ and also required prompt mitigation through supervised testing and conservative
+control logic. Environmental and financial risks were generally moderate because the project used
+low-cost, low-power hardware, but they still required sensible management through careful
+component handling, controlled automation, and responsible disposal of electronics. Overall, the
+project remained feasible and ethically manageable provided that backups, staged testing, and
+fail-safe operational practices were maintained throughout implementation and evaluation.

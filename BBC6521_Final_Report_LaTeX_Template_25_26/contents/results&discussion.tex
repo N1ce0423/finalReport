@@ -1,0 +1,356 @@
+\section*{Chapter 4: Results and Discussion}
+\setcounter{section}{4} \setcounter{subsection}{0}
+\phantomsection \addcontentsline{toc}{section}{\textit{Chapter 4: Results and Discussion}}
+
+\subsection{Functional Verification of the Local Smart Home Hub}
+\subsubsection{Verification of the MQTT-Based Wi-Fi Path}
+The completed system was functionally verified as a working local smart home platform rather than
+as a collection of isolated components. At the infrastructure level, the Raspberry Pi successfully
+hosted the central services required by the project, including the Mosquitto MQTT broker, Home
+Assistant, and Zigbee coordinator access through the Zigbee USB dongle. This established a single
+low-cost edge platform that supported local communication, device integration, and application-layer
+management simultaneously.
+
+For the MQTT-based Wi-Fi path, the ESP8266 running Tasmota successfully collected temperature and
+humidity data from the DHT11 sensor and published the telemetry to the broker in JSON format. The
+publication process verified several implementation details simultaneously: the local Wi-Fi
+connection remained stable, the MQTT credentials were valid, the topic paths were correctly
+configured, and the payload structure could be delivered repeatedly without cloud involvement. This
+provided clear evidence that the Wi-Fi sensing path was operational as a local data source for the
+smart home platform.
+
+\subsubsection{Verification of the Zigbee Path}
+The Zigbee path was also successfully verified. After the Zigbee USB dongle had been installed on
+the Raspberry Pi and configured as the coordinator, the ESP32-C6 joined the network as a Zigbee
+end device and transmitted sensor data through the coordinator. This established a correctly formed
+Zigbee network in which end-device participation functioned as intended. More importantly, the
+system received and processed Zigbee originated data in the same local environment as the MQTT
+subsystem.
+
+This result is consistent with the implemented ESP32-C6 firmware described in
+Listing~\ref{lst:esp32c6_zigbee_setup} and Listing~\ref{lst:esp32c6_zigbee_loop}. At code level,
+the node explicitly registers a Zigbee temperature/humidity endpoint, starts the Zigbee stack, and
+then refreshes the endpoint attributes using DHT11 readings at regular intervals. Successful entity
+creation on the Raspberry Pi side therefore reflects not just network admission, but correct
+end-to-end behaviour of the custom Zigbee device logic.
+
+\subsubsection{Verification of Home Assistant Entity Integration}
+Home Assistant was able to subscribe to the MQTT topics, parse the incoming payloads, and create
+usable entities for monitoring and automation. On the Zigbee side, the data received through the
+coordinator was also exposed at the entity layer. This means that the application layer did not
+treat one protocol as primary and the other as experimental. Both were successfully normalized into
+the same entity-based smart home model.
+
+The successful entity mapping is a central verification result because it connects low-level
+communication with high-level automation. A platform that only receives packets is not yet a smart
+home controller; it becomes one only when those packets are translated into stable application
+objects that users and automation rules can operate on.
+
+\subsubsection{Verification of Dashboard and Local Monitoring}
+The final verification stage concerned visibility and user interaction. The entities created from
+both MQTT and Zigbee data were presented through the Home Assistant Lovelace dashboard, providing a
+unified local interface for monitoring the system. This completed the local sensing and control
+pipeline: sensor measurement, transmission, platform ingestion,
+entity creation, and user-facing visualization. Taken together, these results show that the main
+functional targets of the project were achieved.
+
+Figure~\ref{fig:homeassistant_dashboard} presents the Home Assistant control panel used to monitor
+the integrated smart home entities in the final system.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.86\textwidth]{figures/HomeAssistant控制面板.png}
+    \caption{Home Assistant dashboard used for local monitoring and control of the implemented system.}
+    \label{fig:homeassistant_dashboard}
+\end{figure}
+
+Table~\ref{tab:functional_verification} summarizes the main functional verification outcomes across
+the implemented subsystems.
+
+{\footnotesize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.2}
+\begin{table}[htbp]
+    \centering
+    \begin{tabular}{|p{3.3cm}|p{4.6cm}|p{4.5cm}|}
+        \hline
+        \textbf{Subsystem / stage} & \textbf{Observed result} & \textbf{Interpretation} \\
+        \hline
+        Raspberry Pi hub services & Mosquitto, Home Assistant, and Zigbee coordinator access ran on the same local platform. & Verified that a single low-cost hub could support the required local service stack. \\
+        \hline
+        MQTT-based Wi-Fi path & ESP8266 published DHT11 telemetry reliably through MQTT topics. & Confirmed working local sensing, broker communication, and payload delivery. \\
+        \hline
+        Zigbee path & ESP32-C6 joined the Zigbee network and delivered sensor data through the coordinator. & Verified correct network formation and Zigbee end-device operation. \\
+        \hline
+        Home Assistant integration & MQTT and Zigbee data were both normalized into entities. & Demonstrated application-layer unification of heterogeneous protocols. \\
+        \hline
+        Dashboard and monitoring & Entities were visible in Lovelace and usable for local monitoring. & Completed the end-to-end sensing-to-visualization pipeline. \\
+        \hline
+    \end{tabular}
+    \caption{Summary of the main functional verification results.}
+    \label{tab:functional_verification}
+\end{table}
+}
+
+\subsection{Home Automation Scenario and Behaviour}
+\subsubsection{Automation Scenario Definition}
+One of the most important outcomes of the project was the successful transition from passive
+environmental monitoring to active home automation. The implemented system did not merely display
+sensor values on a dashboard; it used local sensor state to trigger automated behaviour in the
+home environment. This is a crucial distinction, because a smart home platform becomes genuinely
+useful only when sensed conditions can be translated into meaningful control actions.
+
+The representative automation scenario used in this project was based on environmental regulation.
+Temperature data from the sensing subsystem was exposed as a Home Assistant entity, and a threshold
+condition was defined so that once the measured value exceeded a given level, the automation engine
+would issue a control action to a target device. This scenario was chosen because it reflects a
+realistic domestic use case while remaining sufficiently clear for verification and discussion.
+
+\subsubsection{Trigger-to-Action Workflow}
+The automation workflow followed a complete local trigger-to-action chain. First, the physical
+environment was sensed by the edge device. Second, the measurement was transmitted through the
+appropriate communication subsystem, either MQTT over Wi-Fi or Zigbee. Third, Home Assistant
+updated the corresponding entity state. Fourth, the automation rule evaluated that state against
+its defined trigger condition. Finally, if the condition was satisfied, a service call was issued
+to the target entity or device. Figure~\ref{fig:automation_workflow} summarizes this local
+trigger-to-action sequence.
+
+\begin{figure}[htbp]
+    \centering
+    \fbox{
+        \parbox{0.92\textwidth}{
+            \centering
+            \textbf{Sensor update}
+            $\rightarrow$
+            \textbf{Local transmission}
+            $\rightarrow$
+            \textbf{Entity update}
+            $\rightarrow$
+            \textbf{Automation trigger}
+            $\rightarrow$
+            \textbf{Control action}
+        }
+    }
+    \caption{Conceptual trigger-to-action workflow of the local automation loop.}
+    \label{fig:automation_workflow}
+\end{figure}
+
+This workflow is significant because the project was not limited to local data
+aggregation. The platform supported a full local control loop in which sensor readings could
+actively influence the household environment.
+
+\subsubsection{Observed Automation Behaviour}
+During operation, the automation behaved as intended. Sensor values appeared in the dashboard,
+their corresponding entity states changed in Home Assistant, and rule execution followed those
+changes at the application layer. The observed behaviour reflected an automation engine that was
+properly connected to the sensing and entity subsystems rather than operating as an isolated
+demonstration. In practical terms, this meant that the system could respond to local environmental
+conditions and convert them into household control actions without cloud-side processing.
+
+For the Zigbee path, the observed update behaviour also matched the embedded implementation. The
+ESP32-C6 firmware uses a simple periodic sampling loop with validity checking before publishing the
+new temperature and humidity values to the Zigbee endpoint. This is reproduced in
+Listing~\ref{lst:esp32c6_runtime_check}. The appearance of regularly refreshed Zigbee entities in
+Home Assistant therefore reflected coherent operation across the firmware logic, coordinator
+integration, and entity-layer abstraction.
+\begin{lstlisting}[language=C++,caption={Runtime validity check used by the ESP32-C6 Zigbee node},label={lst:esp32c6_runtime_check}]
+float humidity = dht.readHumidity();
+float temperature = dht.readTemperature();
+
+if (isnan(humidity) || isnan(temperature)) {
+  return;
+}
+
+zbTempSensor.setTemperature(temperature);
+zbTempSensor.setHumidity(humidity);
+\end{lstlisting}
+
+\subsubsection{Significance for Household Automation}
+The significance of this result lies in the fact that it delivers practical household automation
+rather than simple telemetry collection. Because sensing, message transport, entity
+updating, and decision-making all occurred within the local area network, the automation process
+avoided dependence on cloud services or external application servers. This made the system more
+suitable for domestic use cases that require timely reaction and predictable behaviour. It also
+improved privacy, because sensitive environmental and behavioural data did not need to leave the
+home network in order for automation to function. From a practical perspective, the project
+therefore implemented real smart home automation rather than merely local data storage.
+
+\subsection{Advantages of Dual-Protocol Integration: Wi-Fi MQTT and Zigbee}
+A major result of this project is that the home automation platform was not limited to a single
+communication technology. Instead, it successfully integrated both MQTT over Wi-Fi and Zigbee into
+the same local control system. This dual-protocol capability significantly increases the relevance
+of the project to real smart home deployment, because different classes of domestic devices are
+better served by different communication methods.
+
+\subsubsection{Benefits of MQTT over Wi-Fi}
+The Wi-Fi MQTT subsystem offered several clear advantages. It was straightforward to configure
+within an existing IP network, integrated directly with the Mosquitto broker, and allowed rapid
+development and debugging through Tasmota and Home Assistant. This made it particularly suitable
+for powered devices and experimental nodes that benefit from flexible configuration and direct
+network visibility. The MQTT-based path also provided structured topic-based communication and
+strong compatibility with Home Assistant's automation workflow.
+
+From an implementation viewpoint, MQTT over Wi-Fi was especially useful for transparent testing and
+rapid iteration. The broker model made message flow easy to observe, the JSON payloads were easy
+to inspect, and entity mapping in Home Assistant could be adjusted efficiently. These properties
+make MQTT over Wi-Fi a strong option for devices that prioritize configurability and integration
+openness over ultra-low power consumption.
+
+\subsubsection{Benefits of Zigbee}
+The Zigbee subsystem contributed a different but equally important set of advantages. Zigbee is
+more appropriate for low-power and low-rate sensor networking, which makes it valuable for the
+broader smart home scenario where battery-powered or lightweight sensing nodes are expected to play
+a central role \cite{zohourian2023}. By successfully adding a Zigbee coordinator on the Raspberry
+Pi and a Zigbee sensor node based on the ESP32-C6, the project integrated low-power local sensing
+alongside Wi-Fi-based MQTT communication in the same platform.
+
+The importance of Zigbee in this project is therefore not only technical but architectural. It
+extends the local smart home hub to support a class of devices that would not be optimally served
+by Wi-Fi alone. This improves the realism of the project as a smart home
+platform rather than a single-protocol experimental prototype.
+
+\subsubsection{Unified Automation Through Home Assistant}
+The most significant advantage, however, lies in the combination of the two. Home Assistant was
+able to unify entities originating from both communication paths, meaning that automation logic did
+not need to distinguish between whether a sensor update came from MQTT over Wi-Fi or from Zigbee.
+From the perspective of the user and the automation engine, both became part of the same local
+smart home environment.
+
+This unified abstraction reduces user-facing complexity and increases extensibility. A new device
+can contribute to household automation as long as it is mapped into the Home Assistant entity
+layer, regardless of whether its lower-level communication is MQTT-based or Zigbee-based. This
+dual-protocol integration improves flexibility, extensibility, and practical applicability. In
+effect, the system can support a broader range of household devices while
+preserving centralized local automation and management.
+
+The complementary characteristics of the two communication paths are summarized in
+Table~\ref{tab:protocol_comparison}.
+
+{\footnotesize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.2}
+\begin{table}[htbp]
+    \centering
+    \begin{tabular}{|p{3.0cm}|p{4.8cm}|p{4.8cm}|}
+        \hline
+        \textbf{Criterion} & \textbf{MQTT over Wi-Fi} & \textbf{Zigbee} \\
+        \hline
+        Integration path & Directly connected to the Mosquitto broker over the local IP network. & Connected through the Zigbee USB coordinator on the Raspberry Pi. \\
+        \hline
+        Main strength & Flexible configuration, easy debugging, and transparent topic-based message flow. & Better suited to low-power and lightweight sensor networking. \\
+        \hline
+        Typical device class & Powered nodes, prototypes, and devices needing direct network visibility. & Low-power sensing nodes and devices that do not benefit from Wi-Fi alone. \\
+        \hline
+        Role in this project & Delivered environmental telemetry from the ESP8266 and supported rapid testing. & Extended the hub toward heterogeneous multi-protocol smart home integration. \\
+        \hline
+        Common application layer & \multicolumn{2}{c|}{Home Assistant entity abstraction, dashboard visualization, and local automation} \\
+        \hline
+    \end{tabular}
+    \caption{Comparison of the two communication paths used in the final system.}
+    \label{tab:protocol_comparison}
+\end{table}
+}
+
+\subsection{Reliability and Technical Challenges}
+Although the final system was functional and achieved its main objectives, several technical
+challenges were observed during implementation and testing.
+
+\subsubsection{Device Reconnection Delay}
+The most prominent issue concerned edge device reconnection after a reboot or power cycle. In the
+Wi-Fi based subsystem, the reconnection delay was influenced by several sequential steps, including
+DHCP negotiation, Wi-Fi channel scanning, and MQTT socket establishment. These delays are
+important in a home automation context, because automation reliability depends on the rapid
+recovery of accurate device state. If the communication path takes too long to restore, the
+platform may temporarily act without complete awareness of the current condition of the sensing
+node.
+
+\subsubsection{State Inconsistency and Silent Node Behaviour}
+A related issue was the so-called \textit{silent node} problem. During the interval in which a
+node was reconnecting, the platform could temporarily hold an outdated assumption about device
+availability or device state. In an automation-oriented environment, this may create short-lived
+mismatches between the expected and the actual behaviour of the physical system. For example, an
+automation could be triggered while an edge node was still rejoining the network, resulting in a
+delay before the expected action was correctly reflected in the device state.
+
+This issue is especially important in a domestic setting because the value of automation depends on
+trustworthy behaviour. A smart home system that reacts inconsistently during recovery periods may
+still function technically, but it provides a weaker user experience and a less dependable control
+environment.
+
+\subsubsection{Mitigation Measures}
+Several mitigation strategies were introduced to improve reliability. Static IP assignment was used
+to reduce the overhead of repeated network negotiation for Wi-Fi based nodes. MQTT retained
+messages were enabled to provide the latest known state immediately after subscriber reconnection,
+and Last Will and Testament (LWT) messages were used to improve the platform's awareness of device
+availability. These measures strengthened the state model used by Home Assistant and reduced the
+time during which stale assumptions could persist.
+
+\subsubsection{Remaining Limitations}
+These measures did not eliminate every transient state issue, but they substantially improved the
+robustness of local monitoring and automation. As a result, the system became more suitable for
+practical domestic deployment, even though further refinement would still be valuable in a
+larger-scale implementation. This means that the project successfully addressed reliability at a
+prototype level, but further work is still needed before claiming fully optimized home deployment
+robustness.
+
+Table~\ref{tab:reliability_summary} summarizes the main reliability issues observed during testing
+and the corresponding mitigation measures that were introduced.
+
+{\footnotesize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.2}
+\begin{table}[htbp]
+    \centering
+    \begin{tabular}{|p{3.5cm}|p{4.0cm}|p{4.8cm}|}
+        \hline
+        \textbf{Observed issue} & \textbf{Impact on the system} & \textbf{Mitigation introduced} \\
+        \hline
+        Device reconnection delay after reboot or power loss & Slower recovery of current device state and temporary automation uncertainty. & Static IP assignment, structured reconnection testing, and closer monitoring of service restart behaviour. \\
+        \hline
+        Silent node / stale state problem & Platform could temporarily operate on outdated assumptions about availability or state. & MQTT retained messages and LWT messages improved state recovery and availability awareness. \\
+        \hline
+        Temporary inconsistency during recovery & Short-lived mismatch between expected and actual device behaviour. & Home Assistant state handling was strengthened and the system was evaluated with conservative automation logic. \\
+        \hline
+    \end{tabular}
+    \caption{Summary of the main reliability issues and corresponding mitigation measures.}
+    \label{tab:reliability_summary}
+\end{table}
+}
+
+\subsection{Discussion}
+Taken together, the results of this project represent a practically meaningful implementation of
+the proposed architecture. Compared with the original project objectives, the system
+successfully implemented local sensing, local message routing, Home Assistant entity integration,
+household automation behaviour, and dual-protocol support through MQTT over Wi-Fi and Zigbee. This
+means that the project did not stop at a local broker setup; it implemented a complete smart home
+control chain.
+
+One of the strongest outcomes of the project is that it connected local automation with
+multi-protocol communication. The platform did not treat MQTT and Zigbee as isolated experiments.
+Instead, it incorporated both into the same Home Assistant based system, where they jointly
+supported smart home behaviour. This is significant because the value
+of a home automation platform depends not only on its ability to collect data, but also on its
+ability to integrate diverse device classes into a coherent control environment.
+
+Compared with cloud-centric smart home assumptions, the project also highlights the practical
+strengths of an open-source local-first architecture. Using a Raspberry Pi, Mosquitto, Home
+Assistant, Tasmota, and Zigbee-capable hardware made it possible to create a flexible system with
+relatively low cost and strong extensibility while keeping control logic and behavioural data
+within the local network. At the same time, the project remained at the scale of a prototype
+deployment. While the functional results are convincing, larger-scale evaluation, longer-term
+reliability testing, and more quantitative latency measurements would further strengthen the
+evidence base for performance claims. Therefore, the current work should be seen as a successful
+implementation and feasibility study, rather than as the final word on large-scale smart home
+deployment.
+
+\subsection{Chapter Summary}
+This chapter describes how the project successfully delivered a working local smart home
+automation platform. The system achieved functional local sensing, entity-level integration in
+Home Assistant, and practical household automation behaviour based on environmental conditions.
+Importantly, the platform also integrated MQTT over Wi-Fi and Zigbee within the same local smart
+home architecture, unifying heterogeneous IoT communication methods in one system.
+
+The results therefore present the proposed system as a technically feasible and practically
+valuable implementation. At the same time, the observed reconnection and state-consistency issues indicate
+that reliability remains an important area for continued refinement. These conclusions form the
+basis for the final reflections and future work discussed in the next chapter.

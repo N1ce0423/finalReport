@@ -1,0 +1,193 @@
+\section*{Chapter 2: Background}
+\setcounter{section}{2} \setcounter{subsection}{0}
+\phantomsection \addcontentsline{toc}{section}{\textit{Chapter 2: Background}}
+\subsection{Smart Home Systems and the Need for Local Control}
+Smart home systems connect sensors and actuators to enable monitoring and automation of the
+physical environment. Prior work highlights the heterogeneity of devices and protocols in this
+space, which makes integration difficult without a unifying hub or assistant platform
+\cite{asadullah2016,obaid2021}. Most commercial platforms rely on cloud services for device
+management and automation logic. While convenient, cloud dependence introduces higher control
+latency, loss of functionality during internet outages, and privacy concerns caused by external
+data processing \cite{obaid2021}. These limitations motivate a local-first architecture where all
+control logic and data flows remain inside the local area network (LAN), improving resilience
+because it can operate independently of wide area network connectivity.
+
+The literature on home automation consistently frames the smart home not as a single device, but
+as a distributed system composed of sensing nodes, communication links, service platforms, and
+human-facing interfaces \cite{asadullah2016}. In practice, this distribution introduces two
+engineering challenges. The first is interoperability: environmental sensors, smart plugs,
+switches, and custom microcontroller nodes often use different protocols and data formats. The
+second is control locality: when automation logic is outsourced to remote cloud services, even a
+simple action such as switching on a fan may depend on external DNS resolution, Internet access,
+vendor APIs, and cloud-side processing. For smart home applications that involve frequent sensor
+sampling and event-driven control, these extra dependencies can negatively affect timeliness and
+system predictability.
+
+Local control is therefore not only a privacy preference but also an architectural strategy.
+Keeping communication, state storage, and automation logic within the home network reduces the
+number of external failure points and gives the system operator direct ownership of data flows.
+This is especially relevant in domestic environments where devices are expected to remain
+available continuously and where users may wish to avoid vendor lock-in. A local-first design
+also supports incremental extensibility, because new edge devices can be added to the same hub
+without depending on whether they are supported by a particular commercial ecosystem
+\cite{bylieva2020}. For these reasons, the present project adopts a local smart home hub as its
+core architectural premise.
+
+\subsection{MQTT as the Local Messaging Backbone}
+The Message Queuing Telemetry Transport (MQTT) protocol is a lightweight publish/subscribe
+messaging system designed for constrained devices and unreliable networks. Instead of direct
+device-to-device communication, MQTT uses a broker to route messages based on topics, which
+decouples data producers (sensors) from data consumers (dashboards or automation engines) and
+enables asynchronous communication with low overhead. Empirical evaluations of open-source MQTT
+brokers show meaningful trade-offs between resource consumption and latency, making broker choice
+important for small-scale hubs like a Raspberry Pi deployment \cite{bender2021}. MQTT also supports
+quality of service levels for delivery reliability and retained messages to provide immediate
+state recovery when a subscriber reconnects. For scalability and interoperability in larger IoT
+systems, distributed broker approaches have been proposed, reinforcing MQTT's suitability for
+growing device fleets \cite{kawaguchi2019}.
+
+MQTT is particularly well suited to edge-centric smart home deployments because its communication
+model maps naturally onto real domestic workflows. Sensors can publish telemetry periodically or
+only when state changes occur, while dashboards, automations, and logging services subscribe to
+the relevant topics independently. This separation removes the need for tightly coupled
+request/response logic between every pair of devices. As a result, low-power nodes can transmit
+small payloads with minimal protocol overhead, and the central broker can coordinate information
+exchange without requiring end devices to know about one another directly.
+
+From a system design perspective, MQTT provides several mechanisms that are valuable in local
+automation scenarios. Quality of Service (QoS) allows developers to choose between minimum
+overhead and stronger delivery guarantees depending on the importance of the message. Retained
+messages allow the latest known device state to be stored on the broker so that dashboards and
+controllers can recover context immediately after reconnection. The Last Will and Testament (LWT)
+mechanism enables fault detection by publishing an offline message automatically if a client
+disconnects unexpectedly. These properties are relevant to smart home systems because many
+automation rules depend not only on current sensor data but also on accurate device availability
+and state continuity.
+
+The practical value of MQTT has also been demonstrated beyond home automation. For example,
+MQTT-based health monitoring systems use the same publish/subscribe principles to transport
+time-sensitive physiological measurements with low latency and continuous updates
+\cite{h2023mqttbp}. Although the application domain differs, the requirement for reliable,
+lightweight, near-real-time messaging is similar. This supports the suitability of MQTT as the
+backbone of a Raspberry Pi based local smart home hub.
+
+\subsection{Zigbee for Low-Power Sensor Networks}
+Wi-Fi is suitable for powered devices but inefficient for battery-operated sensors. Zigbee is a
+low-power, low-data-rate protocol built on IEEE 802.15.4 and is widely used in smart home sensor
+networks for its energy efficiency and mesh networking capabilities \cite{zohourian2023}. A Zigbee
+coordinator creates and manages the network, while end devices sleep aggressively to conserve
+energy. Mesh routing performed by mains-powered devices extends network coverage beyond the range
+of a single access point. By introducing Zigbee into a local hub, the system can integrate
+low-power sensors without sacrificing responsiveness or coverage.
+
+Compared with Wi-Fi based device integration, Zigbee offers a different optimization target.
+Whereas Wi-Fi emphasizes direct IP connectivity and relatively high throughput, Zigbee prioritizes
+energy efficiency, low data rate sensing, and network coverage through multi-hop routing. This
+makes it a practical choice for temperature sensors, occupancy sensors, door contacts, and other
+small devices that are expected to operate for long periods with minimal maintenance
+\cite{asadullah2016,zohourian2023}. In a smart home environment, this complementary relationship
+between Wi-Fi and Zigbee is important: powered nodes such as gateways and display devices can use
+Wi-Fi, while battery-sensitive sensing nodes can remain on Zigbee.
+
+The topology of a Zigbee network also changes how the hub is designed. A coordinator is required
+to form the network and manage joining devices, while routers can relay packets on behalf of other
+nodes and extend the network into areas where a single wireless access point may not reach. End
+devices, by contrast, often spend most of their time asleep and wake periodically to report state.
+For a local smart home project, integrating Zigbee therefore means more than adding a radio; it
+means introducing a second device ecosystem with its own addressing, pairing, and reliability
+considerations. Nevertheless, this additional complexity is justified by the significant reduction
+in power consumption and by the broader class of sensors that become practical to deploy.
+
+\subsection{Home Assistant and Device Ecosystems}
+Home Assistant provides the application layer for local smart homes. It offers a unified user
+interface (Lovelace dashboard), an automation engine, and a device model that converts raw
+telemetry into usable entities. Smart home assistant research emphasizes the need for flexible,
+user-centric platforms that integrate diverse devices while maintaining user control
+\cite{bylieva2020,obaid2021}. Home Assistant supports MQTT natively and can discover or map
+devices to entities, enabling rapid integration of heterogeneous endpoints. On the device side,
+firmwares such as Tasmota simplify edge deployment by allowing configuration over a web interface
+instead of custom embedded firmware development. Together, these tools reduce integration effort
+while preserving local control.
+
+From an implementation perspective, Home Assistant is more than a dashboard. It acts as the
+control plane of the local smart home by maintaining entity states, executing automation rules, and
+presenting historical or real-time information to the user through a browser-based interface. This
+abstraction is important because raw sensor messages are rarely useful on their own. Environmental
+telemetry must be translated into meaningful entities such as room temperature, humidity, switch
+status, or occupancy state before it can drive automations or be interpreted by end users. Home
+Assistant provides this layer of semantic organization.
+
+Another advantage of the Home Assistant ecosystem is its compatibility with both standardized and
+community-supported integrations. In local smart home research, usability often depends not only
+on whether a communication protocol functions correctly, but also on how easily devices can be
+discovered, renamed, grouped, and incorporated into automations \cite{bylieva2020}. MQTT
+discovery, template entities, and Lovelace cards allow system developers to convert low-level
+broker topics into a coherent interface without building a custom management application from
+scratch. This considerably reduces development complexity for implementation-oriented projects.
+
+At the edge, firmware platforms such as Tasmota contribute to the same goal of practical
+integration. Instead of requiring every microcontroller node to be developed entirely through
+custom embedded code, Tasmota provides a configurable runtime that exposes MQTT parameters, GPIO
+mapping, and device templates through a web interface. This configuration-over-code approach is
+well aligned with iterative prototyping, because hardware can be reconfigured quickly while keeping
+the messaging layer stable. In a project that combines a Raspberry Pi hub, Wi-Fi devices, and
+Zigbee nodes, this flexibility is particularly useful.
+
+\subsection{Security, Privacy, and Reliability Considerations}
+Local deployment improves privacy by keeping telemetry inside the home network, but security
+controls are still required. MQTT is a common target for application-layer attacks; surveys and
+frameworks highlight vulnerabilities and recommend authentication, access control, and encrypted
+channels as baseline protections for MQTT-based IoT deployments \cite{lakshminarayana2024,patel2020}.
+Zigbee networks also face known security risks and require careful commissioning and key
+management \cite{zohourian2023}. Reliability is a central concern in automation systems that
+control physical devices. Mechanisms such as last will messages, retained state, and automatic
+service restarts are commonly used to detect failures and recover quickly. These considerations
+inform the design choices and evaluation criteria used in this project.
+
+It is important to note that a local-only architecture does not eliminate security risks; rather,
+it changes their location and threat surface. Instead of exposing data primarily to third-party
+cloud providers, the system must protect against unauthorized local network access, weak device
+credentials, insecure onboarding procedures, and message interception within the LAN.
+Lakshminarayana et al. identify multiple MQTT-layer threats, including spoofing, unauthorized
+subscription, replay-style abuse, and misuse of weak authentication, all of which are relevant to
+small IoT deployments if security is treated as an afterthought \cite{lakshminarayana2024}. Patel
+and Doshi similarly argue that authentication and structured access control should be considered
+baseline requirements rather than optional enhancements in generic MQTT-based IoT systems
+\cite{patel2020}. Consequently, even a domestic deployment benefits from user/password
+authentication, topic restrictions, and careful broker configuration.
+
+Privacy is also closely linked to data granularity. Sensor histories may reveal occupancy patterns,
+daily routines, and behavioural trends even when the data never leaves the home. For this reason,
+local storage should not be viewed as automatically privacy-preserving; it must be paired with
+data minimization and disciplined retention policies. In the context of this project, the local hub
+approach is valuable because it offers the user full control over what is collected, how long it is
+retained, and which services can access it.
+
+Reliability has a similarly practical dimension. Smart home systems do not merely display data;
+they may trigger actions in the physical environment, such as switching appliances on or off in
+response to environmental conditions. Therefore, communication failures can produce mismatches
+between desired and actual device state. A robust local hub should detect node disconnections,
+restore broker and automation services automatically after restart, and recover the most recent
+known state whenever possible. These concerns directly shape the implementation of the present
+project, particularly in the use of retained messages, LWT, and local automation logic.
+
+\subsection{Research Gap and Relevance to This Project}
+The reviewed literature shows that the essential building blocks of a privacy-aware smart home are
+already well studied: MQTT is an efficient messaging protocol for constrained devices
+\cite{bender2021,h2023mqttbp}, Zigbee remains a strong choice for low-power sensing
+\cite{asadullah2016,zohourian2023}, and Home Assistant provides a viable local orchestration layer
+\cite{bylieva2020}. However, many published works focus on one of these layers in isolation. Some
+emphasize communication protocol performance, others discuss smart home usability, and others
+concentrate primarily on security vulnerabilities. Fewer implementation-focused studies describe
+how these components can be integrated into a single, offline-capable system that combines
+heterogeneous wireless technologies, local automation, and practical end-user visualization on
+modest hardware such as a Raspberry Pi.
+
+This gap is directly relevant to the current project. The aim is not to propose a new networking
+protocol, but to implement a coherent local smart home platform by combining existing open-source
+components. By integrating a Raspberry Pi hosted MQTT broker, Home Assistant, a
+Wi-Fi based edge device, and a Zigbee coordinator with a Zigbee sensor node, the project
+investigates whether a resilient and privacy-preserving smart home can be built using accessible
+hardware and widely available software. The background reviewed in this chapter therefore provides
+both the technical foundation and the justification for the design choices developed in the next
+chapter.
