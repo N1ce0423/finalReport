@@ -348,6 +348,14 @@ local-first smart home architecture that is both privacy-aware and protocol-flex
 therefore complements MQTT over Wi-Fi rather than competing with it, allowing the final system to
 support a broader class of smart home devices.
 
+This protocol flexibility also made it possible to construct a controlled latency-evaluation setup
+in addition to the main sensing workflow. For repeatable Zigbee timing measurements, an additional
+ESP32-C6 firmware variant was prepared as a dedicated ZHA on/off endpoint rather than only as a
+sensor node. The endpoint exposed a simple state transition that could be triggered repeatedly from
+Home Assistant, making it suitable for RTT-style response measurement. This did not replace the
+sensor-oriented Zigbee implementation used in the main system; instead, it provided an auxiliary
+test harness for the quantitative comparison discussed in Chapter~4.
+
 \subsection{Home Assistant Integration and Dashboard Design}
 Home Assistant was used as the application layer of the system because it provides a practical
 environment for device abstraction, user interaction, and local automation \cite{bylieva2020}. In
@@ -448,6 +456,84 @@ and decision-making. The automation subsystem therefore served as the functional
 of the entire design, linking hardware sensing, local communication, and user-defined logic into a
 single local smart home workflow.
 
+\subsection{Latency Evaluation Setup}
+\label{sec:latency_setup}
+After the system had reached a stable implementation state, an additional experimental setup was
+designed to compare the responsiveness of the MQTT over Wi-Fi path and the Zigbee path under the
+same local deployment. The purpose of this setup was not to isolate the physical layer of each
+protocol in a laboratory sense, but to measure practically relevant end-to-end latency in the
+implemented smart home platform. In other words, the experiment was designed around the actual
+control and integration chain used in the project rather than around a purely synthetic networking
+benchmark. This made the evaluation a natural extension of the design objective of low-latency
+local communication introduced earlier in this chapter.
+
+\subsubsection{Design Principles of the Comparison}
+Four principles guided the design of the latency comparison. First, both paths had to be measured
+within the same local environment, using the Raspberry Pi as the common hub platform. Second, the
+test procedure needed to be repeatable, so each measurement path used numbered requests, fixed
+sampling intervals, and machine-recorded timestamps rather than manual observation. Third, the
+experiment needed an explicit acknowledgement event so that each request could be paired with a
+corresponding response. Fourth, the output had to be recorded directly to CSV so that later
+statistical analysis and plotting could be performed without transcription errors.
+
+These principles are important because smart home responsiveness is shaped by more than one
+network hop. In this project, the observed delay can include device handling time, broker or Home
+Assistant processing time, protocol transport delay, and entity-state propagation. The comparison
+was therefore designed as a system-level evaluation of the implemented local architecture rather
+than as a claim about protocol performance in isolation.
+
+\subsubsection{MQTT RTT Measurement Path}
+For the MQTT side, a custom Python test script was implemented using the Paho MQTT client library.
+The script connected to the Mosquitto broker running on the Raspberry Pi, published numbered
+\texttt{ping} events to the Tasmota node, and subscribed to the corresponding \texttt{pong}
+response topic. High-resolution timestamps were taken with
+\texttt{time.perf\_counter\_ns()}, allowing an RTT value to be computed for each successful
+request-response pair.
+
+This arrangement provided a practical measurement path of
+PC $\rightarrow$ Mosquitto $\rightarrow$ ESP8266 $\rightarrow$ Mosquitto $\rightarrow$ PC.
+The design was intentionally simple, because the MQTT path already had a natural acknowledgement
+mechanism through the Tasmota event-response pattern. Each sample was written directly to CSV with
+its request identifier, send time, RTT in milliseconds, and success status. As a result, the MQTT
+path could be evaluated repeatedly under identical broker and device settings.
+
+\subsubsection{Zigbee Measurement Path}
+The Zigbee path required a different implementation strategy, because the sensor-oriented Zigbee
+node used in the main system was event-driven and did not provide an equally direct, immediate
+reply channel for repeated RTT probing. To address this, an auxiliary ESP32-C6 firmware variant was
+implemented as a dedicated ZHA on/off endpoint. The endpoint exposed a simple light-like state
+transition that could be triggered from Home Assistant and observed at the entity layer after the
+command had propagated through the Zigbee stack.
+
+The corresponding Python measurement script used the Home Assistant REST API rather than direct
+radio access. It issued a \texttt{turn\_on} or \texttt{turn\_off} service call for the Zigbee test
+entity, then polled the Home Assistant state API until the requested target state was visible.
+This produced an end-to-end measurement path of
+PC $\rightarrow$ Home Assistant $\rightarrow$ ZHA $\rightarrow$ Zigbee device $\rightarrow$
+Home Assistant $\rightarrow$ PC. The script also logged the service-call duration separately from
+the post-service state-update delay, which made it possible to distinguish between command
+submission overhead and the later entity-state propagation observed in Chapter~4.
+
+An earlier refresh-based design using \texttt{homeassistant.update\_entity} on a Zigbee sensor
+entity was also implemented as a pilot, but it proved unsuitable for the baseline comparison
+because event-driven ZHA sensors do not reliably perform an immediate read on demand. The dedicated
+on/off endpoint was therefore retained as the primary Zigbee measurement method, since it offered a
+repeatable and observable control acknowledgement path.
+
+\subsubsection{Execution and Data Logging}
+Both measurement scripts were designed to run in batches with configurable request count, interval,
+timeout, and CSV output path. In the baseline configuration used later in Chapter~4, each path was
+executed for $300$ trials. The scripts printed progress during runtime and streamed each record to
+disk immediately, which reduced the risk of losing data if a run was interrupted.
+
+To support later analysis, the collected CSV files were post-processed with a separate plotting
+script that generated summary statistics, cumulative distribution plots, histograms, and
+trial-by-trial time-series visualizations. This workflow made the evaluation reproducible: the
+measurement stage, logging stage, and visualization stage were all explicitly implemented as part
+of the project rather than reconstructed manually afterward. As a result, the latency comparison
+presented in Section~\ref{sec:latency_results} is directly grounded in the implementation workflow
+described here rather than being an isolated post-hoc benchmark.
+
 \subsection{Chapter Summary}
 This chapter has presented the design rationale and implementation of the proposed local smart home
 hub. The system was built around a Raspberry Pi that hosted the Mosquitto broker, Home Assistant,
@@ -459,7 +545,10 @@ multi-protocol sensing. Home Assistant unified these heterogeneous inputs at the
 and enabled dashboard visualization and local automation.
 
 Taken together, the implementation delivers a local-first smart home architecture constructed using
-low-cost hardware and open-source software while still supporting heterogeneous device integration
-and practical automation. The next chapter evaluates the behaviour of the system
+low-cost hardware and open-source software while still supporting heterogeneous device integration,
+practical automation, and a reproducible latency-evaluation workflow for comparing the MQTT and
+Zigbee communication paths. The next chapter evaluates the behaviour of the system
 and discusses the implementation results, performance characteristics, and technical challenges
-encountered during testing.
+encountered during testing. In particular, the experimental setup described in
+Section~\ref{sec:latency_setup} provides the methodological bridge between this implementation
+chapter and the quantitative results discussed next.

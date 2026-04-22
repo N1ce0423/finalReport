@@ -26,7 +26,10 @@ hub built around a Raspberry Pi, the MQTT protocol, and Home Assistant. The goal
 privacy-aware, offline-capable system in which device communication, monitoring, and automation
 remain inside the local area network (LAN). By moving the control logic to the edge of the home
 network, the proposed system aims to deliver lower dependence on external infrastructure while
-retaining flexibility for heterogeneous device integration.
+retaining flexibility for heterogeneous device integration. In addition to implementing this
+architecture, the project also evaluates the responsiveness of its local communication paths so
+that the practical behaviour of the system can be discussed in quantitative as well as functional
+terms.
 \subsection{Technical Context}
 This project lies at the intersection of embedded systems, wireless networking, and local service
 orchestration. Its technical foundation is based on the observation that no single protocol is
@@ -53,15 +56,17 @@ system is designed around the following core functionalities:
 \begin{itemize}
 	\item Centralized Message Brokerage: Hosts a local MQTT broker (Mosquitto) that acts as the single point of contact for all heterogeneous IoT nodes.
 	\item Multi-Protocol Integration: Seamlessly aggregates real-time environmental data over both Wi-Fi and Zigbee protocols into a single, unified ecosystem.
-	\item Automated Climate and State Control: Executes complex, localized automation sequences (such as activating appliances based on sensor input) with near-instantaneous response times, eliminating the latency inherent to cloud-based processing.
+	\item Automated Climate and State Control: Executes localized automation sequences (such as activating appliances based on sensor input) with prompt local response, avoiding the additional round-trip dependence inherent to cloud-based processing.
 	\item WAN-Independent Resilience: Maintains 100\% operational capacity and automated control logic even during complete wide-area network (WAN) outages.
 \end{itemize}
 
 Beyond these functional goals, the project also has several non-functional objectives. These
 include maintaining low end-to-end latency, supporting secure local communication through broker
 authentication and controlled topic access, and enabling straightforward extensibility for future
-devices. The project is therefore both a practical implementation and an evaluation of the
-feasibility of a local-first smart home architecture.
+devices. To support these objectives more rigorously, the project also includes a repeatable
+latency comparison between the MQTT and Zigbee paths in the deployed system. The project is
+therefore both a practical implementation and an evaluation of the feasibility of a local-first
+smart home architecture.
 \subsection{Personal Contributions and Achievements}
 To realize this localized hub, a complete end-to-end architecture was engineered from the sensor
 layer to the graphical control interface. The work carried out in this project covers infrastructure
@@ -73,6 +78,7 @@ main contributions and achievements are summarized as follows:
 	\item Zigbee Network Engineering: Expanded the system into a multi-protocol hub by deploying a Zigbee USB gateway on the Raspberry Pi. Furthermore, I programmed an ESP32-C6 microcontroller with custom firmware to simulate a Zigbee end device, successfully transmitting sensor telemetry across a local mesh network to the central coordinator.
 	\item State Management Implementation: Configured advanced MQTT features, including Retained Messages and Last Will and Testament (LWT), to ensure immediate state recovery and fault detection upon device or hub restarts.
 	\item System Integration and UI Design: Utilized Home Assistant as the central intelligence node to parse JSON payloads from edge devices, designed a customized Lovelace dashboard for data visualization, and programmed automated logic to autonomously regulate indoor climate conditions based on sensor feedback.
+	\item Performance Evaluation Workflow: Developed repeatable Python-based measurement scripts and a logging pipeline to compare end-to-end latency across the MQTT and Zigbee communication paths under the same local deployment.
 \end{itemize}
 
 Taken together, these contributions move the project beyond a conceptual prototype into a
@@ -85,7 +91,9 @@ The remainder of this report is organized as follows. Chapter 2 reviews the tech
 and related literature on smart home architectures, MQTT communication, Zigbee networks, Home
 Assistant, and the associated security and privacy issues. Chapter 3 presents the design and
 implementation of the proposed system, including the hardware architecture, software components,
-communication logic, and integration workflow across Wi-Fi and Zigbee devices. Chapter 4 discusses
-the implementation results, system behaviour, and technical observations obtained during testing and
-evaluation. Finally, Chapter 5 concludes the report by summarizing the main outcomes of the
-project, reflecting on its limitations, and outlining possible directions for future work.
+communication logic, integration workflow across Wi-Fi and Zigbee devices, and the design of the
+latency-evaluation setup. Chapter 4 then discusses the implementation results, system behaviour,
+and quantitative observations obtained during testing and evaluation, including the MQTT versus
+Zigbee latency comparison. Finally, Chapter 5 concludes the report by summarizing the main outcomes
+of the project, reflecting on the implementation and evaluation process, and outlining possible
+directions for future work.

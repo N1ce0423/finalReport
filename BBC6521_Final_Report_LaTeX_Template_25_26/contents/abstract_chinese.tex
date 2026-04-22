@@ -1,21 +1,19 @@
 \onehalfspacing
 {\fontsize{16pt}{30pt}\selectfont \noindent\textbf{摘要}} \\
 {\fontsize{12pt}{18pt}\selectfont
-% replace the paragraph below with your abstract
+本项目研究了一个能够脱离外部云服务独立运行的本地智能家居中枢的设计与实现。开展本项目的主要动机在于解决商业智能家居平台中的常见问题，包括对互联网连接的依赖、控制延迟增加、隐私风险，以及异构设备之间互操作性不足。为此，本文构建了一种“本地优先”的系统架构，以树莓派（Raspberry Pi）作为中央中枢，以 Mosquitto MQTT 代理作为消息通信骨干，并以 Home Assistant 作为应用与自动化平台。
 
-本项目探讨了独立于外部云服务运行的本地智能家居中枢的设计与实现。其主要动机是为了解决商业智能家居平台的常见弱点，包括对互联网的依赖、控制延迟的增加、隐私风险以及异构设备之间有限的互操作性。为了实现这一目标，本项目开发了一种“本地优先”的架构：使用树莓派（Raspberry Pi）作为中央中枢，Mosquitto MQTT代理作为消息通信主干，并将 Home Assistant 作为应用和自动化平台。
+所实现的系统在同一本地生态中集成了 Wi-Fi 和 Zigbee 两种通信路径。在 Wi-Fi 侧，运行 Tasmota 固件的 ESP8266 连接了 DHT11 温湿度传感器和 SSD1306 OLED 显示屏，并以 JSON 格式向 MQTT 代理发布环境遥测数据。在 Zigbee 侧，树莓派安装了 Zigbee USB 适配器以提供协调器功能，同时将 ESP32-C6 配置为 Zigbee 终端设备，用于传输传感器数据。来自两个子系统的遥测数据均被成功接入 Home Assistant，在其中表示为实体，通过 Lovelace 仪表板进行可视化，并用于本地自动化逻辑。
 
-该系统在同一个本地生态系统中集成了 Wi-Fi 和 Zigbee 两种通信路径。在 Wi-Fi 方面，将运行 Tasmota 固件的 ESP8266 连接到 DHT11 温湿度传感器和 SSD1306 OLED 显示屏，以 JSON 格式向 MQTT 代理发布环境遥测数据。在 Zigbee 方面，树莓派上安装了 Zigbee USB 适配器以实现协调器功能，同时将 ESP32-C6 配置为 Zigbee 终端设备来传输传感器数据。来自这两个子系统的遥测数据均成功集成到了 Home Assistant 中，并在其中被表示为实体，通过 Lovelace 仪表板进行可视化，并被应用于本地自动化逻辑中。
+此外，为了量化系统的本地响应能力，本文还进行了一个基线延迟对比实验。对两条通信路径分别开展 300 次试验后发现，MQTT 路径表现出更低的平均时延和更紧凑的尾部时延分布，而 Zigbee 控制路径在中位响应上具有一定竞争力，但存在更大的偶发离群值。
 
-本项目基于开源软件和通用商用硬件，实现了一个低成本、注重隐私的智能家居平台。最终系统实现了本地消息路由、多协议设备集成、Home Assistant 中的实体级监控，以及完全在本地局域网内运行的自动化功能。总而言之，这项工作实现了一个基于 MQTT、Zigbee 和 Home Assistant 构建的本地智能家居架构，并具备良好的弹性和可扩展性。
+本项目基于开源软件和通用商用硬件，成功开发并部署了一个低成本、注重隐私的智能家居平台。最终系统实现了本地消息路由、多协议设备集成、Home Assistant 中的实体级监控、定量化延迟评估，以及能够在局域网内持续运行的本地自动化功能。总体而言，本文实现了一个基于 MQTT、Zigbee 和 Home Assistant 的、具有良好韧性与可扩展性的本地智能家居架构。
 
 }
 \vspace{1.0cm}
 {\fontsize{16pt}{30pt}\selectfont \noindent\textbf{关键词}}
 \vspace{0.7cm}
 {\fontsize{12pt}{18pt}\selectfont
-% replace the paragraph below with your keywords
-
-智能家居中枢， MQTT， Zigbee， 树莓派， 家庭助理， 家庭自动化
+智能家居中枢，MQTT，Zigbee，树莓派，Home Assistant，本地自动化
 
 }

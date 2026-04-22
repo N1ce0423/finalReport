@@ -251,6 +251,134 @@ Table~\ref{tab:protocol_comparison}.
 \end{table}
 }
 
+\subsection{Latency Comparison Between MQTT and Zigbee}
+\label{sec:latency_results}
+The earlier sections established that both communication paths were functional and suitable for
+local automation. To move beyond qualitative observation of responsiveness, an additional baseline
+latency experiment was conducted to compare MQTT over Wi-Fi with a Zigbee control path integrated
+through Home Assistant. The purpose was not to isolate the raw physical-layer properties of the
+two protocols, but to evaluate the end-to-end responsiveness of the deployed system under
+repeatable local test conditions. This analysis therefore builds directly on the measurement setup
+described in Section~\ref{sec:latency_setup} and converts the design objective of low-latency
+local operation into quantitative evidence.
+
+\subsubsection{Experimental Method and Scope}
+For the MQTT path, a custom Python script published numbered ping events to the Tasmota node
+through the Mosquitto broker and waited for the corresponding pong response returned by the
+device. This produced an RTT measurement for the practical path
+PC $\rightarrow$ broker $\rightarrow$ ESP8266 $\rightarrow$ broker $\rightarrow$ PC. For the
+Zigbee path, a second Python script called the Home Assistant REST API to toggle a dedicated
+ESP32-C6 ZHA entity configured as a simple on/off device, then measured the elapsed time until the
+entity state observed in Home Assistant reached the requested target state. The resulting Zigbee
+measurement therefore covered the chain
+PC $\rightarrow$ Home Assistant $\rightarrow$ ZHA $\rightarrow$ Zigbee device $\rightarrow$
+Home Assistant $\rightarrow$ PC.
+
+Both baseline datasets contained 300 repeated trials and completed without application-level
+timeouts. A pilot refresh-based test against a ZHA sensor entity was also attempted, but it
+produced only timeouts because \texttt{homeassistant.update\_entity} does not reliably force an
+immediate Zigbee sensor read for an event-driven entity. For that reason, the on/off test endpoint
+was retained as the main Zigbee baseline. The comparison should therefore be interpreted as a
+system-level latency study of the implemented smart home platform rather than as a protocol
+microbenchmark performed in isolation.
+
+\subsubsection{Baseline Results}
+Table~\ref{tab:latency_comparison} summarizes the main quantitative results from the two baseline
+datasets.
+
+{\footnotesize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.2}
+\begin{table}[htbp]
+    \centering
+    \begin{tabular}{|p{2.2cm}|>{\centering\arraybackslash}p{0.9cm}|>{\centering\arraybackslash}p{1.0cm}|>{\centering\arraybackslash}p{1.3cm}|>{\centering\arraybackslash}p{1.3cm}|>{\centering\arraybackslash}p{1.3cm}|>{\centering\arraybackslash}p{1.3cm}|>{\centering\arraybackslash}p{1.3cm}|}
+        \hline
+        \textbf{Path} & \textbf{Trials} & \textbf{Loss} & \textbf{Mean (ms)} & \textbf{Median (ms)} & \textbf{P95 (ms)} & \textbf{P99 (ms)} & \textbf{Max (ms)} \\
+        \hline
+        MQTT RTT & 300 & 0.0\% & 94.5 & 76.2 & 165.0 & 1083.7 & 1481.7 \\
+        \hline
+        Zigbee ZHA on/off & 300 & 0.0\% & 140.1 & 54.1 & 139.2 & 2596.8 & 3051.7 \\
+        \hline
+    \end{tabular}
+    \caption{Baseline latency comparison between the MQTT RTT path and the Zigbee ZHA on/off path.}
+    \label{tab:latency_comparison}
+\end{table}
+}
+
+The corresponding cumulative distribution plot is shown in
+Figure~\ref{fig:latency_compare_cdf}. Both curves rise steeply in the low-latency region, which
+confirms that the majority of measurements for both paths remained well below $200$~ms. However,
+the final part of the CDF reveals a clearer separation: the MQTT dataset reaches completion much
+earlier, whereas the Zigbee curve extends further to the right because of a small number of
+multi-second samples.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.90\textwidth]{figures/latency_compare_cdf.jpg}
+    \caption{CDF comparison of the baseline MQTT RTT dataset and the Zigbee ZHA on/off dataset.}
+    \label{fig:latency_compare_cdf}
+\end{figure}
+
+The data show that neither path suffered measurement loss in the baseline runs, but the two
+latency distributions were different. The MQTT path produced a lower mean RTT of $94.5$~ms and a
+much tighter tail, with a $99$th-percentile latency of $1083.7$~ms and no sample above $2$~s. By
+contrast, the Zigbee on/off path had a higher mean latency of $140.1$~ms and a
+$99$th-percentile latency of $2596.8$~ms, indicating a heavier tail under the same repeated-test
+conditions.
+
+At the same time, the Zigbee result was not uniformly worse. Its median latency was $54.1$~ms,
+compared with $76.2$~ms for MQTT, and its $95$th-percentile latency was also slightly lower
+($139.2$~ms versus $165.0$~ms). This means that under typical conditions the Zigbee control path
+was competitive, and occasionally faster, but it was less consistent because a small number of
+multi-second outliers pulled the mean upward. In the baseline dataset, $9$ of $300$ Zigbee trials
+($3.0\%$) exceeded $2$~s, whereas the MQTT dataset contained $4$ of $300$ trials ($1.3\%$) above
+$1$~s and none above $2$~s.
+
+This difference in tail behaviour becomes even more visible in
+Figure~\ref{fig:latency_timeseries}, which plots the individual measurements in trial order.
+The MQTT trace contains a small number of isolated spikes, but most samples remain concentrated in
+the lower part of the graph. The Zigbee trace, by contrast, shows several much larger excursions
+approaching $3$~s. The time-series view therefore complements the CDF by showing that the Zigbee
+path was usually responsive, yet more vulnerable to occasional severe delay events.
+
+\begin{figure}[htbp]
+    \centering
+    \subfigure[MQTT baseline RTT over 300 sequential trials.]{
+        \includegraphics[width=0.48\textwidth]{figures/latency_mqtt_timeseries.jpg}
+    }
+    \hfill
+    \subfigure[Zigbee ZHA on/off RTT over 300 sequential trials.]{
+        \includegraphics[width=0.48\textwidth]{figures/latency_zigbee_timeseries.jpg}
+    }
+    \caption{Trial-by-trial latency traces for the two baseline datasets.}
+    \label{fig:latency_timeseries}
+\end{figure}
+
+\subsubsection{Interpretation for Local Automation}
+This pattern is important for understanding the role of each protocol in the final platform. The
+MQTT path on the powered ESP8266 node offered more predictable response and therefore aligned well
+with time-sensitive control and debugging tasks. The Zigbee path remained sufficiently responsive
+for normal home automation, especially in typical cases around the median, but its heavier tail
+suggests that control latency can become less deterministic when the full Home Assistant and ZHA
+service chain is involved.
+
+The detailed Zigbee logs help explain this behaviour. In the ZHA baseline, the median
+service-call portion recorded by Home Assistant was $45.7$~ms, while the median delay after the
+service returned was only $6.2$~ms. Even at the $95$th percentile, the post-service portion
+remained $42.6$~ms. This suggests that most of the observed variance accumulated in the service
+and integration path rather than in the final state-detection step after the command had already
+been issued. In practical terms, the radio technology alone does not explain the entire latency
+difference; application-layer orchestration also contributes meaningfully to end-to-end response
+time.
+
+From a smart home perspective, these findings strengthen the earlier qualitative discussion of
+protocol complementarity. MQTT over Wi-Fi provided a transparent and comparatively stable control
+path for powered nodes, while Zigbee preserved the advantages of low-power local connectivity but
+introduced occasional long-tail delays in the tested control loop. The experiment therefore
+supports a hybrid design strategy: MQTT is advantageous when deterministic response and
+observability are priorities, whereas Zigbee remains attractive for device classes where energy
+efficiency and ecosystem compatibility matter more than absolute tail latency.
+
 \subsection{Reliability and Technical Challenges}
 Although the final system was functional and achieved its main objectives, several technical
 challenges were observed during implementation and testing.
@@ -337,9 +465,15 @@ strengths of an open-source local-first architecture. Using a Raspberry Pi, Mosq
 Assistant, Tasmota, and Zigbee-capable hardware made it possible to create a flexible system with
 relatively low cost and strong extensibility while keeping control logic and behavioural data
 within the local network. At the same time, the project remained at the scale of a prototype
-deployment. While the functional results are convincing, larger-scale evaluation, longer-term
-reliability testing, and more quantitative latency measurements would further strengthen the
-evidence base for performance claims. Therefore, the current work should be seen as a successful
+deployment. The additional baseline latency experiment strengthens the evidence base by showing
+that both communication paths were responsive with zero timeouts across 300 repeated trials, while
+also revealing that they exhibit different performance profiles. MQTT provided a more predictable
+tail, whereas the Zigbee on/off path remained competitive in typical cases but displayed heavier
+outliers. This means that the report now presents a more complete argument: Chapter~3 shows how the
+local-first multi-protocol platform was designed and instrumented, and this chapter shows how that
+same platform behaved when tested in practice. Even so, larger-scale evaluation, longer-term
+reliability testing, and broader timing measurements across more device classes would further
+strengthen the performance claims. Therefore, the current work should be seen as a successful
 implementation and feasibility study, rather than as the final word on large-scale smart home
 deployment.
 
@@ -348,7 +482,10 @@ This chapter describes how the project successfully delivered a working local sm
 automation platform. The system achieved functional local sensing, entity-level integration in
 Home Assistant, and practical household automation behaviour based on environmental conditions.
 Importantly, the platform also integrated MQTT over Wi-Fi and Zigbee within the same local smart
-home architecture, unifying heterogeneous IoT communication methods in one system.
+home architecture, unifying heterogeneous IoT communication methods in one system. The added
+latency comparison further showed that both paths were capable of responsive local control, but
+with different behaviour: MQTT delivered a tighter tail-latency profile, while the Zigbee on/off
+path remained competitive at typical response levels but produced larger occasional outliers.
 
 The results therefore present the proposed system as a technically feasible and practically
 valuable implementation. At the same time, the observed reconnection and state-consistency issues indicate

@@ -19,10 +19,17 @@ transmit sensor data. Telemetry from both subsystems was successfully integrated
 Assistant, where it was represented as entities, visualized through a Lovelace dashboard, and used
 in local automation logic.
 
-The project successfully developed and deployed a low-cost, privacy-oriented smart home platform by leveraging open-source software and commodity hardware. The final system achieved local message
-routing, multi-protocol device integration, entity-level monitoring in Home Assistant, and
-automation that remained functional within the local network. Overall, the project implemented a
-resilient and extensible local smart home architecture based on MQTT, Zigbee, and Home Assistant.
+An additional baseline latency comparison was also performed to quantify local responsiveness.
+Across 300 trials per path, the MQTT route showed a lower mean delay and tighter tail behaviour,
+whereas the Zigbee control path achieved a competitive median response but exhibited larger
+occasional outliers.
+
+The project successfully developed and deployed a low-cost, privacy-oriented smart home platform by
+leveraging open-source software and commodity hardware. The final system achieved local message
+routing, multi-protocol device integration, entity-level monitoring in Home Assistant, quantitative
+latency evaluation, and automation that remained functional within the local network. Overall, the
+project implemented a resilient and extensible local smart home architecture based on MQTT,
+Zigbee, and Home Assistant.
 
 }
 \vspace{0.5cm}

@@ -15,12 +15,17 @@ visualization, and automation all remained within the local area network. Second
 integrated both MQTT over Wi-Fi and Zigbee within a single platform, allowing devices
 using different IoT communication technologies to coexist within the same smart home environment.
 Third, it supported not only environmental monitoring, but also real household automation based on
-local sensor state and automation logic in Home Assistant.
+local sensor state and automation logic in Home Assistant. Fourth, an additional 300-trial
+baseline latency comparison showed that both protocol paths completed without timeouts, while MQTT
+exhibited a tighter tail-latency profile and the Zigbee control path delivered competitive typical
+response with heavier occasional outliers.
 
 Taken together, these results mean that the project delivered a privacy-oriented, resilient, and
 extensible local-first smart home architecture. The project therefore meets its main goal of
 providing a viable alternative to cloud-dependent domestic IoT ecosystems, while also implementing
-the practical combination of local automation and multi-protocol device integration.
+the practical combination of local automation and multi-protocol device integration. Equally
+importantly, the report now demonstrates not only how such a system can be built, but also how its
+local responsiveness can be evaluated in a reproducible and evidence-based manner.
 
 \subsection{Reflection}
 This project provided valuable experience in both technical implementation and system-level
@@ -38,6 +43,12 @@ temporary state inconsistency showed that the engineering complexity of home aut
 found in robustness rather than in initial connectivity. This project therefore improved my
 appreciation of reliability as a central design concern in real IoT systems.
 
+Designing the latency comparison further strengthened this understanding. It showed that
+responsiveness in a smart home platform is shaped not only by the wireless protocol itself, but
+also by broker processing, Home Assistant service handling, entity propagation, and the overall
+integration path. As a result, the project deepened my appreciation of system-level evaluation as a
+necessary complement to implementation work.
+
 The project also reinforced broader professional awareness regarding privacy and responsible system
 design. Because smart home platforms can reveal detailed information about domestic behaviour, it is
 important to treat local data handling, access control, and system resilience as ethical as well as
@@ -52,11 +63,13 @@ larger-scale deployment. The present system implements the architecture with a
 limited number of nodes, but future work could extend the platform to multiple rooms and a larger
 mix of Wi-Fi and Zigbee devices in order to evaluate scalability more comprehensively.
 
-Another important extension would be more quantitative performance analysis. While the project has
-shown that the system behaves responsively in practice, future work could measure end-to-end
-latency, reconnection time, delivery reliability, and automation consistency under more controlled
-test conditions. Such measurements would provide stronger evidence for comparing local-first
-automation with cloud-dependent alternatives.
+Another important extension would be broader quantitative performance analysis. This project now
+includes an initial baseline latency comparison between MQTT and Zigbee, but future work could
+extend the measurements to more device classes, true sensor-read workloads, longer observation
+periods, reconnection recovery, delivery reliability, and automation consistency under more
+controlled test conditions. Such measurements would provide stronger evidence for comparing
+local-first automation with cloud-dependent alternatives and for separating protocol effects from
+application-layer overhead.
 
 Security hardening also remains an important area for improvement. Future versions of the system
 could introduce stronger transport protection, more granular broker access policies, and more
