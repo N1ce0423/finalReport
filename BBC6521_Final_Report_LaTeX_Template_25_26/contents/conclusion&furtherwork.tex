@@ -9,6 +9,11 @@ Home Assistant, and heterogeneous edge devices, the project implemented a practi
 platform using low-cost hardware and open-source software while preserving local control and data
 privacy.
 
+An important practical outcome is that Home Assistant was successfully deployed as a Docker
+container on the Raspberry Pi's Linux system rather than through Home Assistant OS. This enabled
+Home Assistant and Mosquitto to be maintained as separate services on the same device while still
+preserving practical service isolation.
+
 The completed system achieved several important outcomes. First, it established a fully local
 communication and management architecture in which sensing, message routing, entity abstraction,
 visualization, and automation all remained within the local area network. Second, it successfully

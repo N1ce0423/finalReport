@@ -78,12 +78,19 @@ Assistant application layer.
 \end{figure}
 
 At the centre of the architecture is the Raspberry Pi, which acts as the physical host of the
-local hub. It provides the execution environment for the Mosquitto MQTT broker and Home Assistant,
+local hub. It provides the execution environment for the Mosquitto MQTT broker and a Dockerized
+Home Assistant instance running on the Raspberry Pi's Linux host,
 and it also serves as the access point for the Zigbee coordinator through a Zigbee USB dongle.
 This makes the Raspberry Pi the central integration node of the system. Instead of allowing each
 device to communicate independently with remote services, both Wi-Fi and Zigbee devices deliver
 their state information toward the local hub, where it is processed, visualized, and used for
 automation.
+
+In the final implementation, Home Assistant was deployed as Home Assistant Container on Linux rather
+than through Home Assistant OS. This arrangement allowed Home Assistant and Mosquitto to be managed
+as separate services on the same Raspberry Pi while preserving practical service isolation. As a
+result, Home Assistant could be restarted, updated, or reconfigured independently during testing
+and maintenance.
 
 The hardware layer contains the sensing and edge nodes. On the Wi-Fi side, an ESP8266 running
 Tasmota collects data from a DHT11 temperature and humidity sensor and provides immediate local
@@ -363,6 +370,12 @@ the implemented platform, Home Assistant did not merely display incoming data; i
 central service that transformed low-level telemetry into meaningful smart home entities. This
 included receiving MQTT-based sensor updates from the ESP8266 subsystem as well as exposing Zigbee
 originated sensor data after coordinator-side integration.
+
+Deploying Home Assistant in Docker was also advantageous during implementation. It allowed Home
+Assistant to be maintained as an independent application service alongside Mosquitto on the same
+Raspberry Pi. This reduced friction during iterative testing because updates, restarts, and
+configuration changes to Home Assistant could be performed more independently from the other local
+services.
 
 For the MQTT subsystem, Home Assistant subscribed to the relevant broker topics and parsed the
 JSON-formatted payloads received from the ESP8266. The temperature and humidity values were then

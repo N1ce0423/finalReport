@@ -11,6 +11,11 @@ Assistant, and Zigbee coordinator access through the Zigbee USB dongle. This est
 low-cost edge platform that supported local communication, device integration, and application-layer
 management simultaneously.
 
+The final Linux plus Docker deployment also proved technically viable on the chosen hardware. Home
+Assistant remained stable as a containerized service while sharing the Raspberry Pi with Mosquitto
+and the Zigbee stack, confirming that the project did not require Home Assistant OS in order to
+deliver reliable local hub behaviour.
+
 For the MQTT-based Wi-Fi path, the ESP8266 running Tasmota successfully collected temperature and
 humidity data from the DHT11 sensor and published the telemetry to the broker in JSON format. The
 publication process verified several implementation details simultaneously: the local Wi-Fi
@@ -274,6 +279,28 @@ measurement therefore covered the chain
 PC $\rightarrow$ Home Assistant $\rightarrow$ ZHA $\rightarrow$ Zigbee device $\rightarrow$
 Home Assistant $\rightarrow$ PC.
 
+Using the timestamps recorded by the measurement scripts, the latency of the $i$th successful
+trial can be written as
+\begin{align*}
+L_i^{\mathrm{MQTT}} &= t_{i,\mathrm{pong}} - t_{i,\mathrm{ping}}, \\
+L_i^{\mathrm{Zigbee}} &= t_{i,\mathrm{state}} - t_{i,\mathrm{call}},
+\end{align*}
+where $t_{i,\mathrm{ping}}$ is the MQTT publish time, $t_{i,\mathrm{pong}}$ is the time at which
+the acknowledgement is received, $t_{i,\mathrm{call}}$ is the instant at which the Home Assistant
+service call is issued, and $t_{i,\mathrm{state}}$ is the instant at which the requested Zigbee
+state becomes visible at the entity layer.
+
+For the Zigbee path, the same end-to-end delay can also be decomposed into a service-call portion
+and a post-service state-propagation portion:
+\begin{align*}
+L_i^{\mathrm{Zigbee}} &= L_{i,\mathrm{service}} + L_{i,\mathrm{post}}, \\
+L_{i,\mathrm{service}} &= t_{i,\mathrm{return}} - t_{i,\mathrm{call}}, \\
+L_{i,\mathrm{post}} &= t_{i,\mathrm{state}} - t_{i,\mathrm{return}},
+\end{align*}
+where $t_{i,\mathrm{return}}$ denotes the time at which the Home Assistant service call returns to
+the measurement script. This decomposition is useful because it separates orchestration overhead
+from the remaining entity-update delay observed by the client.
+
 Both baseline datasets contained 300 repeated trials and completed without application-level
 timeouts. A pilot refresh-based test against a ZHA sensor entity was also attempted, but it
 produced only timeouts because \texttt{homeassistant.update\_entity} does not reliably force an
@@ -284,7 +311,18 @@ microbenchmark performed in isolation.
 
 \subsubsection{Baseline Results}
 Table~\ref{tab:latency_comparison} summarizes the main quantitative results from the two baseline
-datasets.
+datasets. For a latency dataset $\{L_i\}_{i=1}^{n}$ consisting of $n$ successful samples, the main
+summary statistics used in this section can be expressed as
+\begin{align*}
+\bar{L} &= \frac{1}{n}\sum_{i=1}^{n} L_i, \\
+\hat{F}_L(x) &= \frac{1}{n}\sum_{i=1}^{n} I(L_i \le x), \\
+P_p &= \inf \{x : \hat{F}_L(x) \ge p\}, \\
+\mathrm{Loss} &= \frac{N_{\mathrm{timeout}}}{N_{\mathrm{total}}}\times 100\%,
+\end{align*}
+where $\bar{L}$ is the mean latency, $\hat{F}_L(x)$ is the empirical cumulative distribution
+function used in Figure~\ref{fig:latency_compare_cdf}, $P_p$ denotes the $p$th percentile, and
+$I(\cdot)$ is an indicator function. Accordingly, the reported median, P95, and P99 correspond to
+$P_{0.50}$, $P_{0.95}$, and $P_{0.99}$ respectively.
 
 {\footnotesize
 \setlength{\tabcolsep}{4pt}

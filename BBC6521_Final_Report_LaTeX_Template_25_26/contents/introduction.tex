@@ -46,7 +46,8 @@ Accordingly, the system developed in this project combines multiple layers of te
 hardware layer includes a Raspberry Pi as the local hub, Wi-Fi based microcontrollers for
 MQTT-enabled sensing and display, and Zigbee-capable nodes for low-power data transmission. The
 messaging layer is centred on a Mosquitto MQTT broker, while the application layer is handled by
-Home Assistant. Together, these components form an offline-capable architecture that can support
+Home Assistant running as a Docker container on the Raspberry Pi's Linux host rather than through a
+dedicated Home Assistant OS image. Together, these components form an offline-capable architecture that can support
 real-time environmental sensing, local visualization, and automated device control without relying
 on proprietary cloud services.
 \subsection{System Functionality and Objectives}
@@ -73,7 +74,7 @@ layer to the graphical control interface. The work carried out in this project c
 deployment, edge device integration, local communication design, and automation implementation. The
 main contributions and achievements are summarized as follows:
 \begin{itemize}
-	\item Infrastructure Deployment: Configured a Raspberry Pi with a static network environment and deployed the Mosquitto MQTT Broker, implementing robust Access Control Lists (ACLs) and authentication to prevent unauthorized local access.
+	\item Infrastructure Deployment: Configured a Raspberry Pi with a static network environment, deployed the Mosquitto MQTT Broker, and ran Home Assistant as a Dockerized service on Linux rather than through Home Assistant OS, implementing robust authentication and a deployment structure suited to multi-service integration and practical maintenance.
 	\item Wi-Fi Edge Node Development: Flashed Tasmota firmware onto an ESP8266 microcontroller, mapping hardware GPIO pins to interface with a DHT11 temperature/humidity sensor and an I2C-based SSD1306 OLED display for real-time local feedback.
 	\item Zigbee Network Engineering: Expanded the system into a multi-protocol hub by deploying a Zigbee USB gateway on the Raspberry Pi. Furthermore, I programmed an ESP32-C6 microcontroller with custom firmware to simulate a Zigbee end device, successfully transmitting sensor telemetry across a local mesh network to the central coordinator.
 	\item State Management Implementation: Configured advanced MQTT features, including Retained Messages and Last Will and Testament (LWT), to ensure immediate state recovery and fault detection upon device or hub restarts.

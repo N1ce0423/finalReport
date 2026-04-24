@@ -1,0 +1,3009 @@
+          Undergraduate Project Report
+                   2025/26
+
+   Building a Local MQTT Hub with Home
+             Assistant Integration
+
+Name:               Yue TAN
+School:             International School
+Class:              2022215102
+QMUL Student No.: 221165120
+BUPT Student No.:   2022213058
+Programme:          Telecommunications Engineering and Man-
+                    agement
+
+
+
+
+                     Date: 13-03-2026
+                                                   Table of Contents
+Abstract ...............................................................................................................................   4
+Keywords .............................................................................................................................     4
+Chapter 1: Introduction.......................................................................................................             6
+   1.1 Project Overview and Motivation ..............................................................................                      6
+   1.2 Technical Context .......................................................................................................           6
+   1.3 System Functionality and Objectives .........................................................................                       7
+   1.4 Personal Contributions and Achievements................................................................                             8
+   1.5 Report Structure.........................................................................................................           8
+Chapter 2: Background ....................................................................................................... 10
+   2.1 Smart Home Systems and the Need for Local Control ............................................... 10
+   2.2 MQTT as the Local Messaging Backbone ................................................................... 10
+   2.3 Zigbee for Low‐Power Sensor Networks .................................................................... 11
+   2.4 Home Assistant and Device Ecosystems .................................................................... 12
+   2.5 Security, Privacy, and Reliability Considerations ....................................................... 13
+   2.6 Research Gap and Relevance to This Project ............................................................. 14
+Chapter 3: Design and Implementation .............................................................................. 15
+   3.1 Design Objectives and Requirements ........................................................................ 15
+   3.2 Overall System Architecture....................................................................................... 15
+   3.3 Hardware Platform and Node Roles........................................................................... 17
+   3.4 MQTT‐Based Wi‐Fi Subsystem.................................................................................... 18
+     3.4.1 Wi‐Fi Node Configuration ....................................................................................... 19
+     3.4.2 MQTT Topic Design and Payload Structure ............................................................... 20
+     3.4.3 Broker Configuration and State Management ........................................................... 21
+     3.4.4 Entity Mapping in Home Assistant ........................................................................... 21
+   3.5 Zigbee Network Expansion and Integration............................................................... 21
+     3.5.1 Coordinator Setup on the Raspberry Pi .................................................................... 22
+     3.5.2 Zigbee End Device Join Process ............................................................................... 22
+     3.5.3 Zigbee Sensor Data Flow and Entity Integration ........................................................ 23
+     3.5.4 Advantages of Zigbee Integration in the Final System ................................................ 24
+   3.6 Home Assistant Integration and Dashboard Design .................................................. 24
+   3.7 Local Automation Logic .............................................................................................. 25
+     3.7.1 Automation Design Principles ................................................................................. 25
+     3.7.2 Rule Structure and Trigger Logic .............................................................................. 26
+     3.7.3 Implementation in Home Assistant .......................................................................... 26
+     3.7.4 Role of Automation in the Overall System ................................................................ 26
+   3.8 Latency Evaluation Setup ........................................................................................... 27
+     3.8.1 Design Principles of the Comparison ........................................................................ 27
+     3.8.2 MQTT RTT Measurement Path ................................................................................ 28
+
+
+                                                                      1
+Building a Local MQTT Hub with Home Assistant Integration
+
+
+       3.8.3 Zigbee Measurement Path ...................................................................................... 28
+       3.8.4 Execution and Data Logging .................................................................................... 29
+   3.9 Chapter Summary ...................................................................................................... 29
+Chapter 4: Results and Discussion....................................................................................... 30
+   4.1 Functional Verification of the Local Smart Home Hub............................................... 30
+     4.1.1 Verification of the MQTT‐Based Wi‐Fi Path ............................................................... 30
+     4.1.2 Verification of the Zigbee Path ................................................................................ 30
+     4.1.3 Verification of Home Assistant Entity Integration ...................................................... 30
+     4.1.4 Verification of Dashboard and Local Monitoring........................................................ 31
+   4.2 Home Automation Scenario and Behaviour .............................................................. 32
+     4.2.1 Automation Scenario Definition .............................................................................. 32
+     4.2.2 Trigger‐to‐Action Workflow..................................................................................... 32
+     4.2.3 Observed Automation Behaviour ............................................................................ 33
+     4.2.4 Significance for Household Automation ................................................................... 34
+   4.3 Advantages of Dual‐Protocol Integration: Wi‐Fi MQTT and Zigbee .......................... 34
+     4.3.1 Benefits of MQTT over Wi‐Fi ................................................................................... 34
+     4.3.2 Benefits of Zigbee .................................................................................................. 34
+     4.3.3 Unified Automation Through Home Assistant ........................................................... 35
+   4.4 Latency Comparison Between MQTT and Zigbee ...................................................... 36
+     4.4.1 Experimental Method and Scope............................................................................. 36
+     4.4.2 Baseline Results ..................................................................................................... 36
+     4.4.3 Interpretation for Local Automation ........................................................................ 38
+   4.5 Reliability and Technical Challenges .......................................................................... 39
+     4.5.1 Device Reconnection Delay ..................................................................................... 39
+     4.5.2 State Inconsistency and Silent Node Behaviour ......................................................... 39
+     4.5.3 Mitigation Measures .............................................................................................. 40
+     4.5.4 Remaining Limitations ............................................................................................ 40
+   4.6 Discussion................................................................................................................... 41
+   4.7 Chapter Summary ...................................................................................................... 41
+Chapter 5: Conclusion and Further Work ............................................................................ 43
+   5.1 Conclusion .................................................................................................................. 43
+   5.2 Reflection ................................................................................................................... 43
+   5.3 Further work .............................................................................................................. 44
+References ........................................................................................................................... 46
+Acknowledgment ................................................................................................................ 47
+Appendices .......................................................................................................................... 48
+   Disclaimer......................................................................................................................... 48
+   Acknowledgement of using Generative AI....................................................................... 49
+   Project specification......................................................................................................... 50
+   Early‐term progress report............................................................................................... 57
+   Mid‐term progress report ................................................................................................ 61
+
+
+                                                                                                                                       2
+Building a Local MQTT Hub with Home Assistant Integration
+
+
+   Supervision log................................................................................................................. 66
+   Additional appendices (as needed) ................................................................................. 67
+Risk and Environmental Impact Assessment ....................................................................... 68
+
+
+
+
+                                                                                                                                    3
+Building a Local MQTT Hub with Home Assistant Integration
+
+
+Abstract
+This project investigates the design and implementation of a local smart home hub that oper-
+ates independently of external cloud services. The main motivation was to address common
+weaknesses of commercial smart home platforms, including Internet dependence, increased
+control latency, privacy risks, and limited interoperability between heterogeneous devices. To
+achieve this, a local-first architecture was developed using a Raspberry Pi as the central hub,
+the Mosquitto MQTT broker as the messaging backbone, and Home Assistant as the application
+and automation platform.
+
+The implemented system integrates both Wi-Fi and Zigbee communication paths within the
+same local ecosystem. On the Wi-Fi side, an ESP8266 running Tasmota was connected to a
+DHT11 temperature and humidity sensor and an SSD1306 OLED display, publishing environ-
+mental telemetry to the MQTT broker in JSON format. On the Zigbee side, a Zigbee USB dongle
+was installed on the Raspberry Pi to enable coordinator functionality, while an ESP32-C6 was
+configured as a Zigbee end device to transmit sensor data. Telemetry from both subsystems was
+successfully integrated into Home Assistant, where it was represented as entities, visualized
+through a Lovelace dashboard, and used in local automation logic.
+
+An additional baseline latency comparison was also performed to quantify local responsive-
+ness. Across 300 trials per path, the MQTT route showed a lower mean delay and tighter tail
+behaviour, whereas the Zigbee control path achieved a competitive median response but exhib-
+ited larger occasional outliers.
+
+The project successfully developed and deployed a low-cost, privacy-oriented smart home plat-
+form by leveraging open-source software and commodity hardware. The final system achieved
+local message routing, multi-protocol device integration, entity-level monitoring in Home As-
+sistant, quantitative latency evaluation, and automation that remained functional within the local
+network. Overall, the project implemented a resilient and extensible local smart home architec-
+ture based on MQTT, Zigbee, and Home Assistant.
+
+
+Keywords Smart Home Hub, MQTT, Zigbee, Raspberry Pi, Home Assistant, Local Au-
+
+tomation
+
+
+
+
+                                                                                                4
+Building a Local MQTT Hub with Home Assistant Integration
+
+
+摘要
+本项目研究了一个能够脱离外部云服务独立运行的本地智能家居中枢的设计与实现。开
+展本项目的主要动机在于解决商业智能家居平台中的常见问题，包括对互联网连接的依
+赖、控制延迟增加、隐私风险，以及异构设备之间互操作性不足。为此，本文构建了
+一种“本地优先”的系统架构，以树莓派（Raspberry Pi）作为中央中枢，以 Mosquitto
+MQTT 代理作为消息通信骨干，并以 Home Assistant 作为应用与自动化平台。
+
+所实现的系统在同一本地生态中集成了 Wi-Fi 和 Zigbee 两种通信路径。在 Wi-Fi 侧，运
+行 Tasmota 固件的 ESP8266 连接了 DHT11 温湿度传感器和 SSD1306 OLED 显示屏，并
+以 JSON 格式向 MQTT 代理发布环境遥测数据。在 Zigbee 侧，树莓派安装了 Zigbee
+USB 适配器以提供协调器功能，同时将 ESP32-C6 配置为 Zigbee 终端设备，用于传输传
+感器数据。来自两个子系统的遥测数据均被成功接入 Home Assistant，在其中表示为实
+体，通过 Lovelace 仪表板进行可视化，并用于本地自动化逻辑。
+
+此外，为了量化系统的本地响应能力，本文还进行了一个基线延迟对比实验。对两条通
+信路径分别开展 300 次试验后发现，MQTT 路径表现出更低的平均时延和更紧凑的尾部
+时延分布，而 Zigbee 控制路径在中位响应上具有一定竞争力，但存在更大的偶发离群
+值。
+
+本项目基于开源软件和通用商用硬件，成功开发并部署了一个低成本、注重隐私的智能
+家居平台。最终系统实现了本地消息路由、多协议设备集成、Home Assistant 中的实体
+级监控、定量化延迟评估，以及能够在局域网内持续运行的本地自动化功能。总体而言，
+本文实现了一个基于 MQTT、Zigbee 和 Home Assistant 的、具有良好韧性与可扩展性的
+本地智能家居架构。
+
+
+
+关键词 智能家居中枢，MQTT，Zigbee，树莓派，Home Assistant，本地自动化
+
+
+
+
+                                                            5
+Building a Local MQTT Hub with Home Assistant Integration
+
+
+
+Chapter 1: Introduction
+
+1.1    Project Overview and Motivation
+
+The rapid growth of the Internet of Things (IoT) has transformed conventional domestic spaces
+into data-driven smart environments capable of monitoring temperature, lighting, occupancy,
+and the state of household appliances. Modern smart home systems promise convenience, en-
+ergy efficiency, and improved quality of life by allowing users to monitor and automate their
+physical environment through interconnected sensors and actuators (1). However, despite their
+popularity, many commercial smart home ecosystems remain strongly dependent on cloud-
+centric architectures and vendor-specific services (2).
+This dependence creates several practical and technical limitations. First, the responsiveness of
+device control often depends on Internet connectivity and the availability of third-party servers,
+which can increase latency and reduce predictability. Second, cloud dependence weakens sys-
+tem resilience, because essential automation logic may fail during wide-area network outages
+even when all devices inside the home remain functional. Third, external processing of teleme-
+try data raises significant privacy concerns, since routine information such as room occupancy,
+temperature patterns, or device usage may reveal aspects of daily behaviour. These issues moti-
+vate the design of smart home systems that prioritize local control, data sovereignty, and protocol
+interoperability instead of remote service dependence.
+The present project addresses these limitations by designing and implementing a local smart
+home hub built around a Raspberry Pi, the MQTT protocol, and Home Assistant. The goal is
+to create a privacy-aware, offline-capable system in which device communication, monitoring,
+and automation remain inside the local area network (LAN). By moving the control logic to the
+edge of the home network, the proposed system aims to deliver lower dependence on external
+infrastructure while retaining flexibility for heterogeneous device integration. In addition to
+implementing this architecture, the project also evaluates the responsiveness of its local com-
+munication paths so that the practical behaviour of the system can be discussed in quantitative
+as well as functional terms.
+
+
+1.2    Technical Context
+
+This project lies at the intersection of embedded systems, wireless networking, and local service
+orchestration. Its technical foundation is based on the observation that no single protocol is
+ideal for all smart home devices. MQTT is widely adopted as a lightweight messaging protocol
+for resource-constrained IoT systems because its publish/subscribe model decouples producers
+from consumers and supports efficient asynchronous communication (3). In parallel, Zigbee
+remains an important technology for low-power sensing because it supports energy-efficient
+
+
+                                                                                                 6
+Building a Local MQTT Hub with Home Assistant Integration
+
+
+operation and mesh-based network extension (4). At the application layer, Home Assistant
+provides a practical local platform for device management, entity modelling, and automation,
+allowing heterogeneous devices to be represented through a unified interface (5).
+Accordingly, the system developed in this project combines multiple layers of technology. The
+hardware layer includes a Raspberry Pi as the local hub, Wi-Fi based microcontrollers for MQTT-
+enabled sensing and display, and Zigbee-capable nodes for low-power data transmission. The
+messaging layer is centred on a Mosquitto MQTT broker, while the application layer is han-
+dled by Home Assistant. Together, these components form an offline-capable architecture that
+can support real-time environmental sensing, local visualization, and automated device control
+without relying on proprietary cloud services.
+
+
+1.3     System Functionality and Objectives
+
+As an implementation-focused project, the primary objective is to develop a fully functional lo-
+cal smart home control hub using accessible hardware and open-source software. More specif-
+ically, the project focuses on building a Raspberry Pi based platform capable of integrating
+heterogeneous devices, supporting local automation, and ensuring continuous operation during
+Internet outages. To achieve this, the system is designed around the following core functionali-
+ties:
+
+      • Centralized Message Brokerage: Hosts a local MQTT broker (Mosquitto) that acts as the
+        single point of contact for all heterogeneous IoT nodes.
+
+      • Multi-Protocol Integration: Seamlessly aggregates real-time environmental data over both
+        Wi-Fi and Zigbee protocols into a single, unified ecosystem.
+
+      • Automated Climate and State Control: Executes localized automation sequences (such
+        as activating appliances based on sensor input) with prompt local response, avoiding the
+        additional round-trip dependence inherent to cloud-based processing.
+
+      • WAN-Independent Resilience: Maintains 100% operational capacity and automated con-
+        trol logic even during complete wide-area network (WAN) outages.
+
+Beyond these functional goals, the project also has several non-functional objectives. These
+include maintaining low end-to-end latency, supporting secure local communication through
+broker authentication and controlled topic access, and enabling straightforward extensibility for
+future devices. To support these objectives more rigorously, the project also includes a repeat-
+able latency comparison between the MQTT and Zigbee paths in the deployed system. The
+project is therefore both a practical implementation and an evaluation of the feasibility of a
+local-first smart home architecture.
+
+
+                                                                                               7
+Building a Local MQTT Hub with Home Assistant Integration
+
+
+
+1.4     Personal Contributions and Achievements
+
+To realize this localized hub, a complete end-to-end architecture was engineered from the sensor
+layer to the graphical control interface. The work carried out in this project covers infrastructure
+deployment, edge device integration, local communication design, and automation implemen-
+tation. The main contributions and achievements are summarized as follows:
+
+      • Infrastructure Deployment: Configured a Raspberry Pi with a static network environment
+        and deployed the Mosquitto MQTT Broker, implementing robust Access Control Lists
+        (ACLs) and authentication to prevent unauthorized local access.
+
+      • Wi-Fi Edge Node Development: Flashed Tasmota firmware onto an ESP8266 microcon-
+        troller, mapping hardware GPIO pins to interface with a DHT11 temperature/humidity
+        sensor and an I2C-based SSD1306 OLED display for real-time local feedback.
+
+      • Zigbee Network Engineering: Expanded the system into a multi-protocol hub by deploy-
+        ing a Zigbee USB gateway on the Raspberry Pi. Furthermore, I programmed an ESP32-
+        C6 microcontroller with custom firmware to simulate a Zigbee end device, successfully
+        transmitting sensor telemetry across a local mesh network to the central coordinator.
+
+      • State Management Implementation: Configured advanced MQTT features, including Re-
+        tained Messages and Last Will and Testament (LWT), to ensure immediate state recovery
+        and fault detection upon device or hub restarts.
+
+      • System Integration and UI Design: Utilized Home Assistant as the central intelligence
+        node to parse JSON payloads from edge devices, designed a customized Lovelace dash-
+        board for data visualization, and programmed automated logic to autonomously regulate
+        indoor climate conditions based on sensor feedback.
+
+      • Performance Evaluation Workflow: Developed repeatable Python-based measurement
+        scripts and a logging pipeline to compare end-to-end latency across the MQTT and Zigbee
+        communication paths under the same local deployment.
+
+Taken together, these contributions move the project beyond a conceptual prototype into a func-
+tioning local smart home platform. In particular, the addition of a Zigbee USB coordinator and
+an ESP32-C6 based Zigbee sensor node extends the project from a purely Wi-Fi/MQTT imple-
+mentation into a heterogeneous multi-protocol system, which is one of its principal technical
+strengths.
+
+
+1.5     Report Structure
+
+The remainder of this report is organized as follows. Chapter 2 reviews the technical background
+and related literature on smart home architectures, MQTT communication, Zigbee networks,
+
+                                                                                                  8
+Building a Local MQTT Hub with Home Assistant Integration
+
+
+Home Assistant, and the associated security and privacy issues. Chapter 3 presents the design
+and implementation of the proposed system, including the hardware architecture, software com-
+ponents, communication logic, integration workflow across Wi-Fi and Zigbee devices, and the
+design of the latency-evaluation setup. Chapter 4 then discusses the implementation results,
+system behaviour, and quantitative observations obtained during testing and evaluation, includ-
+ing the MQTT versus Zigbee latency comparison. Finally, Chapter 5 concludes the report by
+summarizing the main outcomes of the project, reflecting on the implementation and evaluation
+process, and outlining possible directions for future work.
+
+
+
+
+                                                                                             9
+Building a Local MQTT Hub with Home Assistant Integration
+
+
+
+Chapter 2: Background
+
+2.1    Smart Home Systems and the Need for Local Control
+
+Smart home systems connect sensors and actuators to enable monitoring and automation of
+the physical environment. Prior work highlights the heterogeneity of devices and protocols in
+this space, which makes integration difficult without a unifying hub or assistant platform (1, 2).
+Most commercial platforms rely on cloud services for device management and automation logic.
+While convenient, cloud dependence introduces higher control latency, loss of functionality
+during internet outages, and privacy concerns caused by external data processing (2). These
+limitations motivate a local-first architecture where all control logic and data flows remain inside
+the local area network (LAN), improving resilience because it can operate independently of wide
+area network connectivity.
+The literature on home automation consistently frames the smart home not as a single device,
+but as a distributed system composed of sensing nodes, communication links, service platforms,
+and human-facing interfaces (1). In practice, this distribution introduces two engineering chal-
+lenges. The first is interoperability: environmental sensors, smart plugs, switches, and custom
+microcontroller nodes often use different protocols and data formats. The second is control lo-
+cality: when automation logic is outsourced to remote cloud services, even a simple action such
+as switching on a fan may depend on external DNS resolution, Internet access, vendor APIs,
+and cloud-side processing. For smart home applications that involve frequent sensor sampling
+and event-driven control, these extra dependencies can negatively affect timeliness and system
+predictability.
+Local control is therefore not only a privacy preference but also an architectural strategy. Keep-
+ing communication, state storage, and automation logic within the home network reduces the
+number of external failure points and gives the system operator direct ownership of data flows.
+This is especially relevant in domestic environments where devices are expected to remain avail-
+able continuously and where users may wish to avoid vendor lock-in. A local-first design also
+supports incremental extensibility, because new edge devices can be added to the same hub
+without depending on whether they are supported by a particular commercial ecosystem (5).
+For these reasons, the present project adopts a local smart home hub as its core architectural
+premise.
+
+
+2.2    MQTT as the Local Messaging Backbone
+
+The Message Queuing Telemetry Transport (MQTT) protocol is a lightweight publish/subscribe
+messaging system designed for constrained devices and unreliable networks. Instead of direct
+device-to-device communication, MQTT uses a broker to route messages based on topics, which
+
+
+                                                                                                 10
+Building a Local MQTT Hub with Home Assistant Integration
+
+
+decouples data producers (sensors) from data consumers (dashboards or automation engines)
+and enables asynchronous communication with low overhead. Empirical evaluations of open-
+source MQTT brokers show meaningful trade-offs between resource consumption and latency,
+making broker choice important for small-scale hubs like a Raspberry Pi deployment (3). MQTT
+also supports quality of service levels for delivery reliability and retained messages to provide
+immediate state recovery when a subscriber reconnects. For scalability and interoperability in
+larger IoT systems, distributed broker approaches have been proposed, reinforcing MQTT’s
+suitability for growing device fleets (6).
+MQTT is particularly well suited to edge-centric smart home deployments because its commu-
+nication model maps naturally onto real domestic workflows. Sensors can publish telemetry
+periodically or only when state changes occur, while dashboards, automations, and logging ser-
+vices subscribe to the relevant topics independently. This separation removes the need for tightly
+coupled request/response logic between every pair of devices. As a result, low-power nodes can
+transmit small payloads with minimal protocol overhead, and the central broker can coordinate
+information exchange without requiring end devices to know about one another directly.
+From a system design perspective, MQTT provides several mechanisms that are valuable in lo-
+cal automation scenarios. Quality of Service (QoS) allows developers to choose between min-
+imum overhead and stronger delivery guarantees depending on the importance of the message.
+Retained messages allow the latest known device state to be stored on the broker so that dash-
+boards and controllers can recover context immediately after reconnection. The Last Will and
+Testament (LWT) mechanism enables fault detection by publishing an offline message automat-
+ically if a client disconnects unexpectedly. These properties are relevant to smart home systems
+because many automation rules depend not only on current sensor data but also on accurate
+device availability and state continuity.
+The practical value of MQTT has also been demonstrated beyond home automation. For ex-
+ample, MQTT-based health monitoring systems use the same publish/subscribe principles to
+transport time-sensitive physiological measurements with low latency and continuous updates
+(7). Although the application domain differs, the requirement for reliable, lightweight, near-
+real-time messaging is similar. This supports the suitability of MQTT as the backbone of a
+Raspberry Pi based local smart home hub.
+
+
+2.3   Zigbee for Low-Power Sensor Networks
+
+Wi-Fi is suitable for powered devices but inefficient for battery-operated sensors. Zigbee is a
+low-power, low-data-rate protocol built on IEEE 802.15.4 and is widely used in smart home
+sensor networks for its energy efficiency and mesh networking capabilities (4). A Zigbee co-
+ordinator creates and manages the network, while end devices sleep aggressively to conserve
+energy. Mesh routing performed by mains-powered devices extends network coverage beyond
+
+
+                                                                                               11
+Building a Local MQTT Hub with Home Assistant Integration
+
+
+the range of a single access point. By introducing Zigbee into a local hub, the system can inte-
+grate low-power sensors without sacrificing responsiveness or coverage.
+Compared with Wi-Fi based device integration, Zigbee offers a different optimization target.
+Whereas Wi-Fi emphasizes direct IP connectivity and relatively high throughput, Zigbee priori-
+tizes energy efficiency, low data rate sensing, and network coverage through multi-hop routing.
+This makes it a practical choice for temperature sensors, occupancy sensors, door contacts, and
+other small devices that are expected to operate for long periods with minimal maintenance
+(1, 4). In a smart home environment, this complementary relationship between Wi-Fi and Zig-
+bee is important: powered nodes such as gateways and display devices can use Wi-Fi, while
+battery-sensitive sensing nodes can remain on Zigbee.
+The topology of a Zigbee network also changes how the hub is designed. A coordinator is
+required to form the network and manage joining devices, while routers can relay packets on
+behalf of other nodes and extend the network into areas where a single wireless access point
+may not reach. End devices, by contrast, often spend most of their time asleep and wake period-
+ically to report state. For a local smart home project, integrating Zigbee therefore means more
+than adding a radio; it means introducing a second device ecosystem with its own addressing,
+pairing, and reliability considerations. Nevertheless, this additional complexity is justified by
+the significant reduction in power consumption and by the broader class of sensors that become
+practical to deploy.
+
+
+2.4   Home Assistant and Device Ecosystems
+
+Home Assistant provides the application layer for local smart homes. It offers a unified user
+interface (Lovelace dashboard), an automation engine, and a device model that converts raw
+telemetry into usable entities. Smart home assistant research emphasizes the need for flexible,
+user-centric platforms that integrate diverse devices while maintaining user control (5, 2). Home
+Assistant supports MQTT natively and can discover or map devices to entities, enabling rapid
+integration of heterogeneous endpoints. On the device side, firmwares such as Tasmota simplify
+edge deployment by allowing configuration over a web interface instead of custom embedded
+firmware development. Together, these tools reduce integration effort while preserving local
+control.
+From an implementation perspective, Home Assistant is more than a dashboard. It acts as the
+control plane of the local smart home by maintaining entity states, executing automation rules,
+and presenting historical or real-time information to the user through a browser-based interface.
+This abstraction is important because raw sensor messages are rarely useful on their own. En-
+vironmental telemetry must be translated into meaningful entities such as room temperature,
+humidity, switch status, or occupancy state before it can drive automations or be interpreted by
+end users. Home Assistant provides this layer of semantic organization.
+
+
+                                                                                              12
+Building a Local MQTT Hub with Home Assistant Integration
+
+
+Another advantage of the Home Assistant ecosystem is its compatibility with both standard-
+ized and community-supported integrations. In local smart home research, usability often de-
+pends not only on whether a communication protocol functions correctly, but also on how
+easily devices can be discovered, renamed, grouped, and incorporated into automations (5).
+MQTT discovery, template entities, and Lovelace cards allow system developers to convert low-
+level broker topics into a coherent interface without building a custom management application
+from scratch. This considerably reduces development complexity for implementation-oriented
+projects.
+At the edge, firmware platforms such as Tasmota contribute to the same goal of practical inte-
+gration. Instead of requiring every microcontroller node to be developed entirely through cus-
+tom embedded code, Tasmota provides a configurable runtime that exposes MQTT parameters,
+GPIO mapping, and device templates through a web interface. This configuration-over-code ap-
+proach is well aligned with iterative prototyping, because hardware can be reconfigured quickly
+while keeping the messaging layer stable. In a project that combines a Raspberry Pi hub, Wi-Fi
+devices, and Zigbee nodes, this flexibility is particularly useful.
+
+
+2.5   Security, Privacy, and Reliability Considerations
+
+Local deployment improves privacy by keeping telemetry inside the home network, but secu-
+rity controls are still required. MQTT is a common target for application-layer attacks; surveys
+and frameworks highlight vulnerabilities and recommend authentication, access control, and en-
+crypted channels as baseline protections for MQTT-based IoT deployments (8, 9). Zigbee net-
+works also face known security risks and require careful commissioning and key management
+(4). Reliability is a central concern in automation systems that control physical devices. Mech-
+anisms such as last will messages, retained state, and automatic service restarts are commonly
+used to detect failures and recover quickly. These considerations inform the design choices and
+evaluation criteria used in this project.
+It is important to note that a local-only architecture does not eliminate security risks; rather,
+it changes their location and threat surface. Instead of exposing data primarily to third-party
+cloud providers, the system must protect against unauthorized local network access, weak de-
+vice credentials, insecure onboarding procedures, and message interception within the LAN.
+Lakshminarayana et al. identify multiple MQTT-layer threats, including spoofing, unauthorized
+subscription, replay-style abuse, and misuse of weak authentication, all of which are relevant to
+small IoT deployments if security is treated as an afterthought (8). Patel and Doshi similarly ar-
+gue that authentication and structured access control should be considered baseline requirements
+rather than optional enhancements in generic MQTT-based IoT systems (9). Consequently, even
+a domestic deployment benefits from user/password authentication, topic restrictions, and care-
+ful broker configuration.
+
+
+                                                                                               13
+Building a Local MQTT Hub with Home Assistant Integration
+
+
+Privacy is also closely linked to data granularity. Sensor histories may reveal occupancy pat-
+terns, daily routines, and behavioural trends even when the data never leaves the home. For
+this reason, local storage should not be viewed as automatically privacy-preserving; it must be
+paired with data minimization and disciplined retention policies. In the context of this project,
+the local hub approach is valuable because it offers the user full control over what is collected,
+how long it is retained, and which services can access it.
+Reliability has a similarly practical dimension. Smart home systems do not merely display
+data; they may trigger actions in the physical environment, such as switching appliances on or
+off in response to environmental conditions. Therefore, communication failures can produce
+mismatches between desired and actual device state. A robust local hub should detect node dis-
+connections, restore broker and automation services automatically after restart, and recover the
+most recent known state whenever possible. These concerns directly shape the implementation
+of the present project, particularly in the use of retained messages, LWT, and local automation
+logic.
+
+
+2.6   Research Gap and Relevance to This Project
+
+The reviewed literature shows that the essential building blocks of a privacy-aware smart home
+are already well studied: MQTT is an efficient messaging protocol for constrained devices (3, 7),
+Zigbee remains a strong choice for low-power sensing (1, 4), and Home Assistant provides a
+viable local orchestration layer (5). However, many published works focus on one of these layers
+in isolation. Some emphasize communication protocol performance, others discuss smart home
+usability, and others concentrate primarily on security vulnerabilities. Fewer implementation-
+focused studies describe how these components can be integrated into a single, offline-capable
+system that combines heterogeneous wireless technologies, local automation, and practical end-
+user visualization on modest hardware such as a Raspberry Pi.
+This gap is directly relevant to the current project. The aim is not to propose a new networking
+protocol, but to implement a coherent local smart home platform by combining existing open-
+source components. By integrating a Raspberry Pi hosted MQTT broker, Home Assistant, a
+Wi-Fi based edge device, and a Zigbee coordinator with a Zigbee sensor node, the project in-
+vestigates whether a resilient and privacy-preserving smart home can be built using accessible
+hardware and widely available software. The background reviewed in this chapter therefore
+provides both the technical foundation and the justification for the design choices developed in
+the next chapter.
+
+
+
+
+                                                                                               14
+Building a Local MQTT Hub with Home Assistant Integration
+
+
+
+Chapter 3: Design and Implementation
+
+3.1    Design Objectives and Requirements
+
+The design of the proposed system was guided by the limitations identified in the previous
+chapters, namely cloud dependence, fragmented device ecosystems, and the need for reliable
+local automation. Rather than developing an isolated sensor demonstration, the project aimed
+to build a coherent smart home platform in which sensing, communication, visualization, and
+control were all handled inside the local area network. As a result, the implementation was
+driven by five core objectives.
+First, the system had to be local-first. All essential services, including message routing, state
+updates, and automation logic, were required to remain operational even if the external Internet
+connection became unavailable. Second, the system had to support heterogeneous device inte-
+gration. Since smart home environments commonly contain both Wi-Fi based and low-power
+sensor nodes, the architecture was designed to accommodate both MQTT-enabled devices and
+Zigbee devices in a unified platform. Third, the system needed to provide low-latency local com-
+munication, making it suitable for event-driven automations and near-real-time environmental
+monitoring (3). Fourth, the design had to maintain privacy and security by limiting data expo-
+sure to the LAN and applying authentication and access control at the broker level (8, 9). Finally,
+the implementation had to remain easy to extend and maintain, so that additional devices and
+automation rules could be added without fundamentally restructuring the platform.
+Table 1 summarizes how these design goals were translated into concrete implementation choices
+in the final system.
+These objectives were translated into practical implementation requirements. The Raspberry Pi
+was selected as the central host because it could support both service orchestration and proto-
+col integration on a single low-cost platform. MQTT was adopted as the main local messaging
+mechanism for Wi-Fi based devices, while Zigbee was introduced to extend the system toward
+low-power sensor networking (4). Home Assistant was chosen as the application layer because
+it offers both visualization and automation capabilities while remaining compatible with local
+operation (5). The remainder of this chapter describes how these design objectives were trans-
+lated into a working implementation.
+
+
+3.2    Overall System Architecture
+
+The completed system follows a layered architecture composed of a hardware layer, a com-
+munication layer, and an application layer. This separation was adopted to keep device-specific
+logic, message transport, and user-facing services conceptually distinct while still allowing them
+to operate as a single local smart home ecosystem.
+
+
+                                                                                                15
+Building a Local MQTT Hub with Home Assistant Integration
+
+
+      Design objective Rationale                      Implementation      in    this
+                                                      project
+      Local-first opera- Core services should remain Raspberry Pi hosts Mosquitto,
+      tion               available without cloud de- Home Assistant, and the Zig-
+                         pendence.                    bee coordinator locally inside
+                                                      the LAN.
+      Heterogeneous      The platform should support MQTT over Wi-Fi and Zigbee
+      device integra- more than one IoT communi- were integrated into the same
+      tion               cation technology.           control platform.
+      Low-latency        Sensor updates and automa- Local message routing was
+      local communi- tion responses should occur handled through Mosquitto
+      cation             promptly.                    MQTT and local Zigbee com-
+                                                      munication paths.
+      Privacy and secu- Sensitive household data Broker authentication, con-
+      rity               should remain local and trolled topic access, and
+                         access should be controlled. LAN-based processing were
+                                                      used.
+      Extensibility and The system should be easy to Home Assistant entity abstrac-
+      maintainability    expand with additional nodes tion and modular edge-node
+                         and rules.                   design were used to support
+                                                      later expansion.
+
+  Table 1: Mapping between the system design objectives and the implemented architecture.
+
+Figure 1 illustrates the overall architecture of the implemented system, including the Raspberry
+Pi hub, the Wi-Fi MQTT path, the Zigbee path, and the Home Assistant application layer.
+At the centre of the architecture is the Raspberry Pi, which acts as the physical host of the local
+hub. It provides the execution environment for the Mosquitto MQTT broker and Home Assis-
+tant, and it also serves as the access point for the Zigbee coordinator through a Zigbee USB
+dongle. This makes the Raspberry Pi the central integration node of the system. Instead of al-
+lowing each device to communicate independently with remote services, both Wi-Fi and Zigbee
+devices deliver their state information toward the local hub, where it is processed, visualized,
+and used for automation.
+The hardware layer contains the sensing and edge nodes. On the Wi-Fi side, an ESP8266 running
+Tasmota collects data from a DHT11 temperature and humidity sensor and provides immediate
+local feedback through an SSD1306 OLED display. On the Zigbee side, an ESP32-C6 operates
+as a Zigbee end device and transmits its sensor data through the Zigbee network to the Rasp-
+berry Pi coordinator. Although these nodes use different wireless protocols, both ultimately feed
+telemetry into the same local control platform.
+The communication layer is responsible for moving information between devices and services.
+For the Wi-Fi subsystem, this layer is implemented through MQTT topics managed by the
+Mosquitto broker. For the Zigbee subsystem, it is implemented through the Zigbee network
+
+                                                                                                16
+Building a Local MQTT Hub with Home Assistant Integration
+
+
+
+
+            Figure 1: Conceptual architecture of the local-first smart home system.
+
+formed by the USB coordinator and the ESP32-C6 end device. At the application layer, Home
+Assistant receives and normalizes the incoming data, represents it as entities, and exposes it
+through a Lovelace dashboard and automation rules. This architecture allows the system to
+combine multi-protocol connectivity with centralized local management, which is one of the
+principal goals of the project.
+
+
+3.3    Hardware Platform and Node Roles
+
+The hardware used in this project was selected to balance cost, accessibility, and functional cov-
+erage. The Raspberry Pi was chosen as the hub platform because it offers sufficient computing
+resources to host multiple local services while remaining widely available and suitable for edge
+deployment. In this implementation, the Raspberry Pi performs three critical roles: it runs the
+local MQTT broker, hosts the Home Assistant platform, and provides connectivity to the Zig-
+bee USB coordinator. In effect, it serves as the control and integration centre of the entire smart
+home system.
+For the Wi-Fi based subsystem, an ESP8266 was used as an edge node. The device was flashed
+with Tasmota firmware to simplify deployment and reduce the need for repeated low-level
+firmware development. A DHT11 sensor was connected to the ESP8266 to measure environ-
+mental temperature and humidity, while an SSD1306 OLED module was attached over the I2 C
+bus to display local status information. This node therefore fulfilled two purposes simultane-
+ously: it acted as a sensor interface for MQTT telemetry, and it provided direct local feedback
+at the physical device. The use of Tasmota also enabled straightforward configuration of Wi-Fi
+credentials, MQTT broker parameters, and GPIO mapping through a web interface rather than
+
+
+                                                                                                17
+Building a Local MQTT Hub with Home Assistant Integration
+
+
+through repeated recompilation.
+To extend the system beyond Wi-Fi, a Zigbee USB dongle was attached to the Raspberry Pi
+and configured as the Zigbee coordinator. This addition enabled the Raspberry Pi to create and
+manage a local Zigbee network, allowing the project to support a second wireless protocol op-
+timized for low-power and low-rate sensing (4). An ESP32-C6 was then flashed with firmware
+to simulate a Zigbee end device. Acting as a Zigbee sensor node, the ESP32-C6 transmitted
+the data from its connected sensors to the coordinator running on the Raspberry Pi. The suc-
+cessful deployment of this node extended the project beyond a single-protocol architecture and
+integrated both Wi-Fi and Zigbee sensing paths within the same local system.
+The role assignment across these devices was therefore explicit and complementary. The Rasp-
+berry Pi served as the hub and orchestration platform, the ESP8266 provided MQTT-based Wi-Fi
+sensing and local display, and the ESP32-C6 contributed Zigbee-based sensing through the coor-
+dinator. This clear division of responsibilities simplified both debugging and system expansion,
+because each node had a well-defined purpose within the overall architecture.
+This division of responsibilities is summarized in Table 2.
+
+      Component         Protocol / role   Main function       Contribution to over-
+                                                              all system
+      Raspberry Pi   Local hub       Hosts Mosquitto, Home Central integration,
+                                     Assistant, and the Zig- message          routing,
+                                     bee USB coordinator in- visualization,       and
+                                     terface.                 automation.
+      ESP8266 with Wi-Fi / MQTT Reads DHT11 data and Supplies                  MQTT
+      Tasmota        edge node       provides local OLED telemetry for sensing
+                                     feedback.                and local monitoring.
+      DHT11        + Sensor and lo- Measure environmental Provide physical sens-
+      SSD1306        cal display pe- state and show local de- ing input and immedi-
+      OLED           ripherals       vice output.             ate local feedback.
+      Zigbee     USB Zigbee coordi- Forms and manages the Enables integration of
+      dongle         nator           Zigbee network on the low-power Zigbee de-
+                                     Raspberry Pi side.       vices into the hub.
+      ESP32-C6       Zigbee end de- Publishes temperature Extends the system to
+                     vice            and     humidity data multi-protocol sensing
+                                     through the Zigbee and entity integration.
+                                     network.
+
+          Table 2: Hardware components and their roles in the implemented system.
+
+
+3.4    MQTT-Based Wi-Fi Subsystem
+
+The Wi-Fi subsystem was implemented around the MQTT protocol, which was selected because
+of its lightweight publish/subscribe model and its suitability for constrained IoT devices (3, 7).
+
+                                                                                               18
+Building a Local MQTT Hub with Home Assistant Integration
+
+
+In this subsystem, the ESP8266 does not communicate directly with Home Assistant or any
+cloud endpoint. Instead, it publishes telemetry data to the Mosquitto broker running on the
+Raspberry Pi. Home Assistant then subscribes to the relevant topics and converts the received
+payloads into entities that can be visualized and used in local automations.
+
+
+3.4.1   Wi-Fi Node Configuration
+
+The configuration of the ESP8266 followed a structured process. After flashing Tasmota, the
+device was connected to the local Wi-Fi network and configured to use the Raspberry Pi as its
+MQTT host. The connection parameters included the broker IP address, port number, and the
+required username and password. GPIO mappings were then assigned so that the DHT11 data
+line and the OLED display interface could be recognized by the firmware. This allowed the
+edge node to perform both environmental sensing and local visual feedback at the device level.
+The use of Tasmota simplified the implementation significantly. Wi-Fi credentials, MQTT set-
+tings, and hardware mappings could be adjusted through a browser-accessible configuration
+interface rather than through repeated firmware modification. This made iterative testing more
+efficient and reduced deployment overhead during the implementation stage.
+Figure 2 shows the Tasmota configuration interface used during deployment of the ESP8266
+Wi-Fi node.
+
+
+
+
+                                                                                           19
+Building a Local MQTT Hub with Home Assistant Integration
+
+
+
+
+Figure 2: Tasmota configuration panel used for ESP8266 setup and MQTT-related device con-
+figuration.
+
+
+3.4.2      MQTT Topic Design and Payload Structure
+
+The messaging layer was organized so that different categories of information were separated
+into different MQTT topic functions. Telemetry data was published through telemetry topics,
+while device availability and state-awareness were represented through separate topic paths.
+This topic design is beneficial because it prevents raw sensor values, online/offline status, and
+control-related messages from being mixed into a single undifferentiated stream.
+The sensor payload itself was encoded in JSON. This made it possible to publish multiple related
+values, such as temperature and humidity, together with their timestamp and unit information.
+A representative telemetry payload used by the ESP8266 took the following form:
+  {
+      "Time": "2026‐02‐20T15:30:00",
+      "DHT11": {
+        "Temperature": 26.5,
+        "Humidity": 55.0
+      },
+      "TempUnit": "C"
+  }
+
+                                                                                              20
+Building a Local MQTT Hub with Home Assistant Integration
+
+
+
+
+This structure was chosen because it is compact, machine-readable, and straightforward to parse
+in Home Assistant. It also supports future extensibility, since additional fields could be added
+to the same payload model without redesigning the communication mechanism.
+
+
+3.4.3   Broker Configuration and State Management
+
+The Mosquitto broker was configured as the single messaging hub for the Wi-Fi subsystem.
+This centralized design simplified coordination because publishers and subscribers did not need
+direct knowledge of each other. To improve the security of the local deployment, the broker
+was configured with username and password authentication, and topic access restrictions were
+applied through broker-side policy. These decisions align with the literature, which emphasizes
+that even local MQTT deployments benefit from explicit authentication and structured access
+control (8, 9).
+Additional MQTT features were also incorporated to improve reliability. Retained messages
+were used to ensure that the latest known state could be delivered immediately to subscribers that
+rejoined the broker after a restart. Availability messages and Last Will and Testament (LWT)
+were configured so that the platform could detect when a device disconnected unexpectedly.
+These features are especially important in home automation systems, where stale device state
+may lead to incorrect assumptions by the control platform.
+
+
+3.4.4   Entity Mapping in Home Assistant
+
+Once the telemetry reached the broker, Home Assistant subscribed to the relevant topics and
+parsed the JSON payloads into application-level entities. In practical terms, one MQTT message
+could be mapped into multiple smart home entities, such as a temperature sensor and a humidity
+sensor. This mapping stage converted low-level transport data into meaningful semantic objects
+that could be displayed on the Lovelace dashboard and referenced by automation rules.
+Through this entity mapping process, the Wi-Fi subsystem became part of the higher-level smart
+home control model rather than remaining a simple network demonstration. The MQTT path
+therefore served not only as a communication channel, but as a structured and reusable data
+source for the local automation platform.
+
+
+3.5     Zigbee Network Expansion and Integration
+
+The introduction of Zigbee was a major architectural extension of the project rather than a minor
+hardware addition. The original Wi-Fi/MQTT path provided an effective method for connecting
+powered devices and MQTT-capable sensor nodes, but it did not fully address the broader smart
+
+                                                                                               21
+Building a Local MQTT Hub with Home Assistant Integration
+
+
+home requirement for low-power sensor networking. Zigbee was therefore added to extend the
+system toward a more realistic heterogeneous smart home architecture, where different wireless
+protocols coexist according to the needs of different device classes (1, 4).
+
+
+3.5.1   Coordinator Setup on the Raspberry Pi
+
+Implementation began by installing a Zigbee USB dongle on the Raspberry Pi and configuring
+it to operate as the Zigbee coordinator. In a Zigbee network, the coordinator is responsible for
+forming the network, managing node admission, and maintaining the logical centre of the device
+topology. By enabling coordinator functionality on the Raspberry Pi, the local hub gained the
+ability to receive and manage Zigbee traffic in addition to its existing MQTT responsibilities.
+This effectively transformed the Raspberry Pi from a local MQTT hub into a broader multi-
+protocol smart home hub.
+
+
+3.5.2   Zigbee End Device Join Process
+
+The Zigbee end-device side of the implementation was realized using an ESP32-C6. This mi-
+crocontroller was flashed with firmware to emulate a Zigbee sensor device and was connected
+to the relevant sensing hardware. After the coordinator on the Raspberry Pi had formed the
+network, the ESP32-C6 was configured to discover and join that network as an end device.
+The join procedure was a key implementation step because it verified that the USB coordinator,
+the ESP32-C6 firmware, and the surrounding Zigbee configuration were all functioning cor-
+rectly. A successful join established a working Zigbee subsystem rather than merely assembling
+Zigbee-capable hardware.
+The custom ESP32-C6 firmware also makes the end-device role explicit at source-code level.
+As shown in Listing 1, the program instantiates a ZigbeeTempSensor, assigns a manufactur-
+er/model identifier, enables an additional humidity sensor cluster, registers the endpoint with
+the Zigbee stack, and finally starts the Zigbee subsystem. In practical terms, these steps define
+the node as a Zigbee temperature and humidity device before it is admitted to the coordinator-
+managed network.
+
+               Listing 1: Core Zigbee end-device setup used on the ESP32-C6
+  #include "Zigbee.h"
+  #include "DHT.h"
+
+
+  #define DHTPIN 4
+  #define DHTTYPE DHT11
+  DHT dht(DHTPIN, DHTTYPE);
+
+
+
+                                                                                              22
+Building a Local MQTT Hub with Home Assistant Integration
+
+
+  ZigbeeTempSensor zbTempSensor(10);
+
+
+  void setup() {
+      dht.begin();
+      zbTempSensor.setManufacturerAndModel("DIY_Sensor", "DHT11_Temp_Hum");
+      zbTempSensor.setMinMaxValue(0, 50);
+      zbTempSensor.setTolerance(1);
+      zbTempSensor.addHumiditySensor(0, 100, 1);
+      Zigbee.addEndpoint(&zbTempSensor);
+      Zigbee.begin();
+  }
+
+
+
+3.5.3   Zigbee Sensor Data Flow and Entity Integration
+
+Once the ESP32-C6 had joined the network, it transmitted sensor telemetry through the Zigbee
+link to the coordinator on the Raspberry Pi. The resulting data flow therefore followed the path:
+Zigbee end device → Zigbee coordinator → Home Assistant entity layer. This was one of the
+most important achievements of the project, because the Zigbee data did not remain confined
+to the coordinator itself. Instead, it was promoted into the same application-level environment
+used by the MQTT subsystem.
+After integration, the Zigbee-originated values appeared as entities in Home Assistant and could
+be visualized alongside the MQTT-based entities. This meant that Zigbee sensing became part
+of the operational smart home model rather than a separate technical experiment. From the
+perspective of the dashboard and the automation engine, the lower-level protocol distinction
+had effectively been abstracted away.
+The reporting logic in the ESP32-C6 code is equally straightforward. The firmware reads the
+DHT11 sensor periodically, checks for invalid samples, and then updates the Zigbee temperature
+and humidity attributes through the device endpoint, as shown in Listing 2. This implementation
+detail is important because it links the physical sensor interface directly to the Zigbee entity
+model that ultimately appears in Home Assistant.
+
+              Listing 2: Periodic sensor update logic in the ESP32-C6 firmware
+  void loop() {
+      delay(10000);
+
+
+      float humidity = dht.readHumidity();
+      float temperature = dht.readTemperature();
+
+
+      if (isnan(humidity) || isnan(temperature)) {
+
+
+                                                                                              23
+Building a Local MQTT Hub with Home Assistant Integration
+
+
+          return;
+      }
+
+
+      zbTempSensor.setTemperature(temperature);
+      zbTempSensor.setHumidity(humidity);
+  }
+
+
+
+3.5.4     Advantages of Zigbee Integration in the Final System
+
+From a system design perspective, this extension is significant for several reasons. First, it
+allows the proposed architecture to support heterogeneous communication technologies with-
+out losing centralized management. Second, it increases the practical relevance of the project,
+because many real-world smart home deployments rely on a mixture of Wi-Fi devices and low-
+power mesh-networked sensors. Third, it provides a communication path better suited to future
+low-power sensing nodes than Wi-Fi alone.
+By integrating Zigbee into the same Raspberry Pi based control platform, the project implements
+a local-first smart home architecture that is both privacy-aware and protocol-flexible. Zigbee
+therefore complements MQTT over Wi-Fi rather than competing with it, allowing the final sys-
+tem to support a broader class of smart home devices.
+This protocol flexibility also made it possible to construct a controlled latency-evaluation setup
+in addition to the main sensing workflow. For repeatable Zigbee timing measurements, an addi-
+tional ESP32-C6 firmware variant was prepared as a dedicated ZHA on/off endpoint rather than
+only as a sensor node. The endpoint exposed a simple state transition that could be triggered
+repeatedly from Home Assistant, making it suitable for RTT-style response measurement. This
+did not replace the sensor-oriented Zigbee implementation used in the main system; instead, it
+provided an auxiliary test harness for the quantitative comparison discussed in Chapter 4.
+
+
+3.6       Home Assistant Integration and Dashboard Design
+
+Home Assistant was used as the application layer of the system because it provides a practical
+environment for device abstraction, user interaction, and local automation (5). In the imple-
+mented platform, Home Assistant did not merely display incoming data; it acted as the central
+service that transformed low-level telemetry into meaningful smart home entities. This included
+receiving MQTT-based sensor updates from the ESP8266 subsystem as well as exposing Zigbee
+originated sensor data after coordinator-side integration.
+For the MQTT subsystem, Home Assistant subscribed to the relevant broker topics and parsed
+the JSON-formatted payloads received from the ESP8266. The temperature and humidity values
+were then mapped to sensor entities, making them available in the dashboard and in automation
+
+                                                                                               24
+Building a Local MQTT Hub with Home Assistant Integration
+
+
+logic. For the Zigbee subsystem, the data received through the Zigbee coordinator was similarly
+abstracted into entities, which ensured that both communication paths could be managed within
+the same application layer. This unified entity model is important because it hides protocol-level
+differences from the user and from the automation engine. In effect, Home Assistant became
+the normalization layer between heterogeneous devices and local control logic.
+The visualization layer was implemented through the Home Assistant Lovelace dashboard. The
+dashboard was designed to present environmental data in a clear and centralized form, allow-
+ing the user to monitor sensor values, device states, and overall system behaviour from a single
+interface. Although the hardware devices and communication methods differed, the dashboard
+provided a common view of the system as one integrated smart home platform. This design
+choice improved usability and supported the project objective of reducing fragmentation be-
+tween device ecosystems.
+An additional benefit of Home Assistant was its role in system extensibility. Because entities
+from both MQTT and Zigbee sources could be incorporated into the same interface and automa-
+tion rules, future devices can be added without redesigning the control platform from scratch.
+This means that the selected application layer supports not only the current prototype but also
+later expansion toward a larger smart home deployment.
+
+
+3.7     Local Automation Logic
+
+Automation is the stage at which the value of a local smart home platform becomes most vis-
+ible, because it translates sensed data into autonomous physical actions. In this project, Home
+Assistant was used to implement local automation logic based on the environmental telemetry
+collected from the sensor nodes. A representative scenario involved monitoring indoor temper-
+ature and automatically triggering a connected appliance when the measured value exceeded a
+predefined threshold. This type of automation reflects a typical smart home use case while also
+providing a practical means of evaluating local responsiveness.
+
+
+3.7.1   Automation Design Principles
+
+The automation subsystem was designed around four principles: local execution, event-driven
+behaviour, entity-level abstraction, and protocol-independent logic. Local execution ensured
+that the rules continued to function inside the LAN without dependence on external cloud ser-
+vices. Event-driven behaviour ensured that a change in sensor state could immediately influence
+the system response. Entity-level abstraction ensured that automations operated on Home As-
+sistant entities rather than on raw packets or protocol-specific messages. Protocol-independent
+logic meant that the same automation framework could make use of both MQTT-based and
+Zigbee-based sensor information.
+
+
+                                                                                               25
+Building a Local MQTT Hub with Home Assistant Integration
+
+
+3.7.2   Rule Structure and Trigger Logic
+
+The automation logic followed a straightforward structure of trigger, optional condition, and
+action. Sensor data, once received and mapped into Home Assistant entities, was continuously
+evaluated against threshold conditions. If the trigger condition was satisfied, Home Assistant
+executed a local action through the relevant device entity or control topic. In abstract form, the
+rule can be summarized as:
+  Trigger: temperature entity rises above threshold
+  Condition: optional environmental or device constraints
+  Action: activate the target appliance or switch
+
+
+This threshold-based design was intentionally chosen because it is easy to verify and clearly
+shows how the system moves from passive sensing to active environmental control.
+
+
+3.7.3   Implementation in Home Assistant
+
+In Home Assistant, the automation rule was implemented directly on the entity model generated
+from the sensing subsystem. A typical implementation used a numeric-state trigger attached to
+a temperature sensor entity and then called a switch service to activate a connected appliance.
+A representative rule structure is shown below:
+  alias: "Auto Cool Down"
+  trigger:
+    ‐ platform: numeric_state
+        entity_id: sensor.room_temperature
+        above: 28
+  action:
+    ‐ service: switch.turn_on
+        target:
+          entity_id: switch.air_conditioner_plug
+  mode: single
+
+
+This implementation method is important because it does not directly depend on whether the
+underlying sensor value originated from MQTT over Wi-Fi or from Zigbee. As long as the
+value is available as an entity in Home Assistant, it can participate in the same rule framework.
+
+
+3.7.4   Role of Automation in the Overall System
+
+Because the entire chain of sensing, message transport, state evaluation, and actuation remained
+within the local network, the system avoided the uncertainty and added latency associated with
+
+
+                                                                                               26
+Building a Local MQTT Hub with Home Assistant Integration
+
+
+cloud-dependent smart home services. This directly supported the project’s design objective of
+WAN-independent operation.
+The automation layer also benefited from the state-awareness mechanisms configured elsewhere
+in the system. MQTT retained messages and LWT helped Home Assistant maintain a more
+accurate understanding of whether a Wi-Fi device was online and what its latest known state was.
+Likewise, integration of Zigbee entities into Home Assistant ensured that Zigbee-originated
+sensor data was not treated as a separate experimental stream, but as part of the same operational
+environment used for monitoring and decision-making. The automation subsystem therefore
+served as the functional convergence point of the entire design, linking hardware sensing, local
+communication, and user-defined logic into a single local smart home workflow.
+
+
+3.8     Latency Evaluation Setup
+
+After the system had reached a stable implementation state, an additional experimental setup
+was designed to compare the responsiveness of the MQTT over Wi-Fi path and the Zigbee path
+under the same local deployment. The purpose of this setup was not to isolate the physical layer
+of each protocol in a laboratory sense, but to measure practically relevant end-to-end latency
+in the implemented smart home platform. In other words, the experiment was designed around
+the actual control and integration chain used in the project rather than around a purely synthetic
+networking benchmark. This made the evaluation a natural extension of the design objective of
+low-latency local communication introduced earlier in this chapter.
+
+
+3.8.1   Design Principles of the Comparison
+
+Four principles guided the design of the latency comparison. First, both paths had to be measured
+within the same local environment, using the Raspberry Pi as the common hub platform. Second,
+the test procedure needed to be repeatable, so each measurement path used numbered requests,
+fixed sampling intervals, and machine-recorded timestamps rather than manual observation.
+Third, the experiment needed an explicit acknowledgement event so that each request could be
+paired with a corresponding response. Fourth, the output had to be recorded directly to CSV so
+that later statistical analysis and plotting could be performed without transcription errors.
+These principles are important because smart home responsiveness is shaped by more than one
+network hop. In this project, the observed delay can include device handling time, broker or
+Home Assistant processing time, protocol transport delay, and entity-state propagation. The
+comparison was therefore designed as a system-level evaluation of the implemented local ar-
+chitecture rather than as a claim about protocol performance in isolation.
+
+
+
+
+                                                                                               27
+Building a Local MQTT Hub with Home Assistant Integration
+
+
+3.8.2   MQTT RTT Measurement Path
+
+For the MQTT side, a custom Python test script was implemented using the Paho MQTT client
+library. The script connected to the Mosquitto broker running on the Raspberry Pi, published
+numbered ping events to the Tasmota node, and subscribed to the corresponding pong response
+topic. High-resolution timestamps were taken with time.perf_counter_ns(), allowing an
+RTT value to be computed for each successful request-response pair.
+This arrangement provided a practical measurement path of PC → Mosquitto → ESP8266 →
+Mosquitto → PC. The design was intentionally simple, because the MQTT path already had a
+natural acknowledgement mechanism through the Tasmota event-response pattern. Each sample
+was written directly to CSV with its request identifier, send time, RTT in milliseconds, and
+success status. As a result, the MQTT path could be evaluated repeatedly under identical broker
+and device settings.
+
+
+3.8.3   Zigbee Measurement Path
+
+The Zigbee path required a different implementation strategy, because the sensor-oriented Zig-
+bee node used in the main system was event-driven and did not provide an equally direct, imme-
+diate reply channel for repeated RTT probing. To address this, an auxiliary ESP32-C6 firmware
+variant was implemented as a dedicated ZHA on/off endpoint. The endpoint exposed a simple
+light-like state transition that could be triggered from Home Assistant and observed at the entity
+layer after the command had propagated through the Zigbee stack.
+The corresponding Python measurement script used the Home Assistant REST API rather than
+direct radio access. It issued a turn_on or turn_off service call for the Zigbee test entity,
+then polled the Home Assistant state API until the requested target state was visible. This pro-
+duced an end-to-end measurement path of PC → Home Assistant → ZHA → Zigbee device →
+Home Assistant → PC. The script also logged the service-call duration separately from the post-
+service state-update delay, which made it possible to distinguish between command submission
+overhead and the later entity-state propagation observed in Chapter 4.
+An earlier refresh-based design using homeassistant.update_entity on a Zigbee sensor
+entity was also implemented as a pilot, but it proved unsuitable for the baseline comparison
+because event-driven ZHA sensors do not reliably perform an immediate read on demand. The
+dedicated on/off endpoint was therefore retained as the primary Zigbee measurement method,
+since it offered a repeatable and observable control acknowledgement path.
+
+
+
+
+                                                                                               28
+Building a Local MQTT Hub with Home Assistant Integration
+
+
+3.8.4   Execution and Data Logging
+
+Both measurement scripts were designed to run in batches with configurable request count,
+interval, timeout, and CSV output path. In the baseline configuration used later in Chapter 4,
+each path was executed for 300 trials. The scripts printed progress during runtime and streamed
+each record to disk immediately, which reduced the risk of losing data if a run was interrupted.
+To support later analysis, the collected CSV files were post-processed with a separate plotting
+script that generated summary statistics, cumulative distribution plots, histograms, and trial-by-
+trial time-series visualizations. This workflow made the evaluation reproducible: the measure-
+ment stage, logging stage, and visualization stage were all explicitly implemented as part of the
+project rather than reconstructed manually afterward. As a result, the latency comparison pre-
+sented in Section 4.4 is directly grounded in the implementation workflow described here rather
+than being an isolated post-hoc benchmark.
+
+
+3.9     Chapter Summary
+
+This chapter has presented the design rationale and implementation of the proposed local smart
+home hub. The system was built around a Raspberry Pi that hosted the Mosquitto broker, Home
+Assistant, and Zigbee coordinator access, thereby functioning as the integration core of the plat-
+form. On the Wi-Fi side, an ESP8266 running Tasmota collected environmental data from a
+DHT11 sensor and published it over MQTT while also driving an OLED display for local feed-
+back. On the Zigbee side, a Zigbee USB coordinator and an ESP32-C6 Zigbee end device
+extended the architecture toward multi-protocol sensing. Home Assistant unified these hetero-
+geneous inputs at the application layer and enabled dashboard visualization and local automa-
+tion.
+Taken together, the implementation delivers a local-first smart home architecture constructed
+using low-cost hardware and open-source software while still supporting heterogeneous device
+integration, practical automation, and a reproducible latency-evaluation workflow for compar-
+ing the MQTT and Zigbee communication paths. The next chapter evaluates the behaviour of
+the system and discusses the implementation results, performance characteristics, and techni-
+cal challenges encountered during testing. In particular, the experimental setup described in
+Section 3.8 provides the methodological bridge between this implementation chapter and the
+quantitative results discussed next.
+
+
+
+
+                                                                                               29
+Building a Local MQTT Hub with Home Assistant Integration
+
+
+
+Chapter 4: Results and Discussion
+
+4.1     Functional Verification of the Local Smart Home Hub
+
+4.1.1   Verification of the MQTT-Based Wi-Fi Path
+
+The completed system was functionally verified as a working local smart home platform rather
+than as a collection of isolated components. At the infrastructure level, the Raspberry Pi success-
+fully hosted the central services required by the project, including the Mosquitto MQTT broker,
+Home Assistant, and Zigbee coordinator access through the Zigbee USB dongle. This estab-
+lished a single low-cost edge platform that supported local communication, device integration,
+and application-layer management simultaneously.
+For the MQTT-based Wi-Fi path, the ESP8266 running Tasmota successfully collected temper-
+ature and humidity data from the DHT11 sensor and published the telemetry to the broker in
+JSON format. The publication process verified several implementation details simultaneously:
+the local Wi-Fi connection remained stable, the MQTT credentials were valid, the topic paths
+were correctly configured, and the payload structure could be delivered repeatedly without cloud
+involvement. This provided clear evidence that the Wi-Fi sensing path was operational as a local
+data source for the smart home platform.
+
+
+4.1.2   Verification of the Zigbee Path
+
+The Zigbee path was also successfully verified. After the Zigbee USB dongle had been in-
+stalled on the Raspberry Pi and configured as the coordinator, the ESP32-C6 joined the network
+as a Zigbee end device and transmitted sensor data through the coordinator. This established
+a correctly formed Zigbee network in which end-device participation functioned as intended.
+More importantly, the system received and processed Zigbee originated data in the same local
+environment as the MQTT subsystem.
+This result is consistent with the implemented ESP32-C6 firmware described in Listing 1 and
+Listing 2. At code level, the node explicitly registers a Zigbee temperature/humidity endpoint,
+starts the Zigbee stack, and then refreshes the endpoint attributes using DHT11 readings at reg-
+ular intervals. Successful entity creation on the Raspberry Pi side therefore reflects not just
+network admission, but correct end-to-end behaviour of the custom Zigbee device logic.
+
+
+4.1.3   Verification of Home Assistant Entity Integration
+
+Home Assistant was able to subscribe to the MQTT topics, parse the incoming payloads, and
+create usable entities for monitoring and automation. On the Zigbee side, the data received
+
+
+                                                                                                30
+Building a Local MQTT Hub with Home Assistant Integration
+
+
+through the coordinator was also exposed at the entity layer. This means that the application
+layer did not treat one protocol as primary and the other as experimental. Both were successfully
+normalized into the same entity-based smart home model.
+The successful entity mapping is a central verification result because it connects low-level com-
+munication with high-level automation. A platform that only receives packets is not yet a smart
+home controller; it becomes one only when those packets are translated into stable application
+objects that users and automation rules can operate on.
+
+
+4.1.4   Verification of Dashboard and Local Monitoring
+
+The final verification stage concerned visibility and user interaction. The entities created from
+both MQTT and Zigbee data were presented through the Home Assistant Lovelace dashboard,
+providing a unified local interface for monitoring the system. This completed the local sensing
+and control pipeline: sensor measurement, transmission, platform ingestion, entity creation, and
+user-facing visualization. Taken together, these results show that the main functional targets of
+the project were achieved.
+Figure 3 presents the Home Assistant control panel used to monitor the integrated smart home
+entities in the final system.
+
+
+
+
+Figure 3: Home Assistant dashboard used for local monitoring and control of the implemented
+system.
+
+Table 3 summarizes the main functional verification outcomes across the implemented subsys-
+tems.
+
+
+
+
+                                                                                              31
+Building a Local MQTT Hub with Home Assistant Integration
+
+
+         Subsystem / stage Observed result              Interpretation
+         Raspberry Pi hub Mosquitto, Home Assis- Verified that a single low-
+         services           tant, and Zigbee coordina- cost hub could support
+                            tor access ran on the same the required local service
+                            local platform.             stack.
+         MQTT-based Wi- ESP8266               published Confirmed working local
+         Fi path            DHT11 telemetry reliably sensing, broker communi-
+                            through MQTT topics.        cation, and payload deliv-
+                                                        ery.
+         Zigbee path        ESP32-C6 joined the Zig- Verified correct network
+                            bee network and delivered formation and Zigbee end-
+                            sensor data through the co- device operation.
+                            ordinator.
+         Home Assistant in- MQTT and Zigbee data Demonstrated application-
+         tegration          were both normalized into layer unification of hetero-
+                            entities.                   geneous protocols.
+         Dashboard      and Entities were visible in Completed the end-to-end
+         monitoring         Lovelace and usable for sensing-to-visualization
+                            local monitoring.           pipeline.
+
+                 Table 3: Summary of the main functional verification results.
+
+
+4.2     Home Automation Scenario and Behaviour
+
+4.2.1   Automation Scenario Definition
+
+One of the most important outcomes of the project was the successful transition from passive
+environmental monitoring to active home automation. The implemented system did not merely
+display sensor values on a dashboard; it used local sensor state to trigger automated behaviour
+in the home environment. This is a crucial distinction, because a smart home platform becomes
+genuinely useful only when sensed conditions can be translated into meaningful control actions.
+The representative automation scenario used in this project was based on environmental regu-
+lation. Temperature data from the sensing subsystem was exposed as a Home Assistant entity,
+and a threshold condition was defined so that once the measured value exceeded a given level,
+the automation engine would issue a control action to a target device. This scenario was chosen
+because it reflects a realistic domestic use case while remaining sufficiently clear for verification
+and discussion.
+
+
+4.2.2   Trigger-to-Action Workflow
+
+The automation workflow followed a complete local trigger-to-action chain. First, the physical
+environment was sensed by the edge device. Second, the measurement was transmitted through
+
+
+                                                                                                  32
+Building a Local MQTT Hub with Home Assistant Integration
+
+
+the appropriate communication subsystem, either MQTT over Wi-Fi or Zigbee. Third, Home
+Assistant updated the corresponding entity state. Fourth, the automation rule evaluated that state
+against its defined trigger condition. Finally, if the condition was satisfied, a service call was
+issued to the target entity or device. Figure 4 summarizes this local trigger-to-action sequence.
+
+      Sensor update → Local transmission → Entity update → Automation trigger →
+                                    Control action
+         Figure 4: Conceptual trigger-to-action workflow of the local automation loop.
+
+This workflow is significant because the project was not limited to local data aggregation. The
+platform supported a full local control loop in which sensor readings could actively influence
+the household environment.
+
+
+4.2.3   Observed Automation Behaviour
+
+During operation, the automation behaved as intended. Sensor values appeared in the dashboard,
+their corresponding entity states changed in Home Assistant, and rule execution followed those
+changes at the application layer. The observed behaviour reflected an automation engine that
+was properly connected to the sensing and entity subsystems rather than operating as an isolated
+demonstration. In practical terms, this meant that the system could respond to local environmen-
+tal conditions and convert them into household control actions without cloud-side processing.
+For the Zigbee path, the observed update behaviour also matched the embedded implementation.
+The ESP32-C6 firmware uses a simple periodic sampling loop with validity checking before
+publishing the new temperature and humidity values to the Zigbee endpoint. This is reproduced
+in Listing 3. The appearance of regularly refreshed Zigbee entities in Home Assistant therefore
+reflected coherent operation across the firmware logic, coordinator integration, and entity-layer
+abstraction.
+
+            Listing 3: Runtime validity check used by the ESP32-C6 Zigbee node
+  float humidity = dht.readHumidity();
+  float temperature = dht.readTemperature();
+
+
+  if (isnan(humidity) || isnan(temperature)) {
+      return;
+  }
+
+
+  zbTempSensor.setTemperature(temperature);
+  zbTempSensor.setHumidity(humidity);
+
+
+
+
+                                                                                               33
+Building a Local MQTT Hub with Home Assistant Integration
+
+
+4.2.4   Significance for Household Automation
+
+The significance of this result lies in the fact that it delivers practical household automation
+rather than simple telemetry collection. Because sensing, message transport, entity updating,
+and decision-making all occurred within the local area network, the automation process avoided
+dependence on cloud services or external application servers. This made the system more suit-
+able for domestic use cases that require timely reaction and predictable behaviour. It also im-
+proved privacy, because sensitive environmental and behavioural data did not need to leave the
+home network in order for automation to function. From a practical perspective, the project
+therefore implemented real smart home automation rather than merely local data storage.
+
+
+4.3     Advantages of Dual-Protocol Integration: Wi-Fi MQTT and Zigbee
+
+A major result of this project is that the home automation platform was not limited to a single
+communication technology. Instead, it successfully integrated both MQTT over Wi-Fi and Zig-
+bee into the same local control system. This dual-protocol capability significantly increases the
+relevance of the project to real smart home deployment, because different classes of domestic
+devices are better served by different communication methods.
+
+
+4.3.1   Benefits of MQTT over Wi-Fi
+
+The Wi-Fi MQTT subsystem offered several clear advantages. It was straightforward to con-
+figure within an existing IP network, integrated directly with the Mosquitto broker, and allowed
+rapid development and debugging through Tasmota and Home Assistant. This made it particu-
+larly suitable for powered devices and experimental nodes that benefit from flexible configura-
+tion and direct network visibility. The MQTT-based path also provided structured topic-based
+communication and strong compatibility with Home Assistant’s automation workflow.
+From an implementation viewpoint, MQTT over Wi-Fi was especially useful for transparent
+testing and rapid iteration. The broker model made message flow easy to observe, the JSON
+payloads were easy to inspect, and entity mapping in Home Assistant could be adjusted effi-
+ciently. These properties make MQTT over Wi-Fi a strong option for devices that prioritize
+configurability and integration openness over ultra-low power consumption.
+
+
+4.3.2   Benefits of Zigbee
+
+The Zigbee subsystem contributed a different but equally important set of advantages. Zigbee is
+more appropriate for low-power and low-rate sensor networking, which makes it valuable for the
+broader smart home scenario where battery-powered or lightweight sensing nodes are expected
+to play a central role (4). By successfully adding a Zigbee coordinator on the Raspberry Pi and
+
+                                                                                              34
+Building a Local MQTT Hub with Home Assistant Integration
+
+
+a Zigbee sensor node based on the ESP32-C6, the project integrated low-power local sensing
+alongside Wi-Fi-based MQTT communication in the same platform.
+The importance of Zigbee in this project is therefore not only technical but architectural. It
+extends the local smart home hub to support a class of devices that would not be optimally
+served by Wi-Fi alone. This improves the realism of the project as a smart home platform rather
+than a single-protocol experimental prototype.
+
+
+4.3.3   Unified Automation Through Home Assistant
+
+The most significant advantage, however, lies in the combination of the two. Home Assistant
+was able to unify entities originating from both communication paths, meaning that automation
+logic did not need to distinguish between whether a sensor update came from MQTT over Wi-Fi
+or from Zigbee. From the perspective of the user and the automation engine, both became part
+of the same local smart home environment.
+This unified abstraction reduces user-facing complexity and increases extensibility. A new de-
+vice can contribute to household automation as long as it is mapped into the Home Assistant
+entity layer, regardless of whether its lower-level communication is MQTT-based or Zigbee-
+based. This dual-protocol integration improves flexibility, extensibility, and practical applica-
+bility. In effect, the system can support a broader range of household devices while preserving
+centralized local automation and management.
+The complementary characteristics of the two communication paths are summarized in Table 4.
+
+Criterion          MQTT over Wi-Fi              Zigbee
+Integration path   Directly connected to the Connected through the Zig-
+                   Mosquitto broker over the bee USB coordinator on the
+                   local IP network.            Raspberry Pi.
+Main strength      Flexible configuration, easy Better suited to low-power
+                   debugging, and transparent and lightweight sensor net-
+                   topic-based message flow.    working.
+Typical     device Powered nodes, prototypes, Low-power sensing nodes
+class              and devices needing direct and devices that do not ben-
+                   network visibility.          efit from Wi-Fi alone.
+Role     in   this Delivered     environmental Extended the hub toward
+project            telemetry from the ESP8266 heterogeneous            multi-
+                   and supported rapid testing. protocol     smart     home
+                                                integration.
+Common applica- Home Assistant entity abstraction, dashboard visualization, and local automation
+tion layer
+
+        Table 4: Comparison of the two communication paths used in the final system.
+
+
+
+                                                                                              35
+Building a Local MQTT Hub with Home Assistant Integration
+
+
+
+4.4     Latency Comparison Between MQTT and Zigbee
+
+The earlier sections established that both communication paths were functional and suitable
+for local automation. To move beyond qualitative observation of responsiveness, an additional
+baseline latency experiment was conducted to compare MQTT over Wi-Fi with a Zigbee control
+path integrated through Home Assistant. The purpose was not to isolate the raw physical-layer
+properties of the two protocols, but to evaluate the end-to-end responsiveness of the deployed
+system under repeatable local test conditions. This analysis therefore builds directly on the
+measurement setup described in Section 3.8 and converts the design objective of low-latency
+local operation into quantitative evidence.
+
+
+4.4.1   Experimental Method and Scope
+
+For the MQTT path, a custom Python script published numbered ping events to the Tasmota node
+through the Mosquitto broker and waited for the corresponding pong response returned by the
+device. This produced an RTT measurement for the practical path PC → broker → ESP8266 →
+broker → PC. For the Zigbee path, a second Python script called the Home Assistant REST API
+to toggle a dedicated ESP32-C6 ZHA entity configured as a simple on/off device, then measured
+the elapsed time until the entity state observed in Home Assistant reached the requested target
+state. The resulting Zigbee measurement therefore covered the chain PC → Home Assistant →
+ZHA → Zigbee device → Home Assistant → PC.
+Both baseline datasets contained 300 repeated trials and completed without application-level
+timeouts. A pilot refresh-based test against a ZHA sensor entity was also attempted, but it
+produced only timeouts because homeassistant.update_entity does not reliably force an
+immediate Zigbee sensor read for an event-driven entity. For that reason, the on/off test endpoint
+was retained as the main Zigbee baseline. The comparison should therefore be interpreted as a
+system-level latency study of the implemented smart home platform rather than as a protocol
+microbenchmark performed in isolation.
+
+
+4.4.2   Baseline Results
+
+Table 5 summarizes the main quantitative results from the two baseline datasets.
+The corresponding cumulative distribution plot is shown in Figure 5. Both curves rise steeply
+in the low-latency region, which confirms that the majority of measurements for both paths
+remained well below 200 ms. However, the final part of the CDF reveals a clearer separation:
+the MQTT dataset reaches completion much earlier, whereas the Zigbee curve extends further
+to the right because of a small number of multi-second samples.
+The data show that neither path suffered measurement loss in the baseline runs, but the two
+
+
+                                                                                               36
+Building a Local MQTT Hub with Home Assistant Integration
+
+
+
+
+         Path           Trials Loss     Mean    Median P95      P99      Max
+                                        (ms)     (ms)  (ms)     (ms)     (ms)
+         MQTT RTT        300    0.0%     94.5    76.2  165.0   1083.7   1481.7
+         Zigbee ZHA      300    0.0%    140.1    54.1  139.2   2596.8   3051.7
+         on/off
+
+Table 5: Baseline latency comparison between the MQTT RTT path and the Zigbee ZHA on/off
+path.
+
+
+
+
+Figure 5: CDF comparison of the baseline MQTT RTT dataset and the Zigbee ZHA on/off
+dataset.
+
+
+
+
+                                                                                     37
+Building a Local MQTT Hub with Home Assistant Integration
+
+
+latency distributions were different. The MQTT path produced a lower mean RTT of 94.5 ms
+and a much tighter tail, with a 99th-percentile latency of 1083.7 ms and no sample above 2 s.
+By contrast, the Zigbee on/off path had a higher mean latency of 140.1 ms and a 99th-percentile
+latency of 2596.8 ms, indicating a heavier tail under the same repeated-test conditions.
+At the same time, the Zigbee result was not uniformly worse. Its median latency was 54.1 ms,
+compared with 76.2 ms for MQTT, and its 95th-percentile latency was also slightly lower
+(139.2 ms versus 165.0 ms). This means that under typical conditions the Zigbee control path
+was competitive, and occasionally faster, but it was less consistent because a small number of
+multi-second outliers pulled the mean upward. In the baseline dataset, 9 of 300 Zigbee trials
+(3.0%) exceeded 2 s, whereas the MQTT dataset contained 4 of 300 trials (1.3%) above 1 s and
+none above 2 s.
+This difference in tail behaviour becomes even more visible in Figure 6, which plots the individ-
+ual measurements in trial order. The MQTT trace contains a small number of isolated spikes, but
+most samples remain concentrated in the lower part of the graph. The Zigbee trace, by contrast,
+shows several much larger excursions approaching 3 s. The time-series view therefore comple-
+ments the CDF by showing that the Zigbee path was usually responsive, yet more vulnerable to
+occasional severe delay events.
+
+
+
+
+  (a) MQTT baseline RTT over 300 sequential trials.   (b) Zigbee ZHA on/off RTT over 300 sequential trials.
+
+               Figure 6: Trial-by-trial latency traces for the two baseline datasets.
+
+
+4.4.3   Interpretation for Local Automation
+
+This pattern is important for understanding the role of each protocol in the final platform. The
+MQTT path on the powered ESP8266 node offered more predictable response and therefore
+aligned well with time-sensitive control and debugging tasks. The Zigbee path remained suffi-
+ciently responsive for normal home automation, especially in typical cases around the median,
+but its heavier tail suggests that control latency can become less deterministic when the full
+Home Assistant and ZHA service chain is involved.
+The detailed Zigbee logs help explain this behaviour. In the ZHA baseline, the median service-
+call portion recorded by Home Assistant was 45.7 ms, while the median delay after the service
+
+                                                                                                        38
+Building a Local MQTT Hub with Home Assistant Integration
+
+
+returned was only 6.2 ms. Even at the 95th percentile, the post-service portion remained 42.6 ms.
+This suggests that most of the observed variance accumulated in the service and integration
+path rather than in the final state-detection step after the command had already been issued.
+In practical terms, the radio technology alone does not explain the entire latency difference;
+application-layer orchestration also contributes meaningfully to end-to-end response time.
+From a smart home perspective, these findings strengthen the earlier qualitative discussion of
+protocol complementarity. MQTT over Wi-Fi provided a transparent and comparatively sta-
+ble control path for powered nodes, while Zigbee preserved the advantages of low-power local
+connectivity but introduced occasional long-tail delays in the tested control loop. The experi-
+ment therefore supports a hybrid design strategy: MQTT is advantageous when deterministic
+response and observability are priorities, whereas Zigbee remains attractive for device classes
+where energy efficiency and ecosystem compatibility matter more than absolute tail latency.
+
+
+4.5     Reliability and Technical Challenges
+
+Although the final system was functional and achieved its main objectives, several technical
+challenges were observed during implementation and testing.
+
+
+4.5.1   Device Reconnection Delay
+
+The most prominent issue concerned edge device reconnection after a reboot or power cycle. In
+the Wi-Fi based subsystem, the reconnection delay was influenced by several sequential steps,
+including DHCP negotiation, Wi-Fi channel scanning, and MQTT socket establishment. These
+delays are important in a home automation context, because automation reliability depends on
+the rapid recovery of accurate device state. If the communication path takes too long to restore,
+the platform may temporarily act without complete awareness of the current condition of the
+sensing node.
+
+
+4.5.2   State Inconsistency and Silent Node Behaviour
+
+A related issue was the so-called silent node problem. During the interval in which a node
+was reconnecting, the platform could temporarily hold an outdated assumption about device
+availability or device state. In an automation-oriented environment, this may create short-lived
+mismatches between the expected and the actual behaviour of the physical system. For example,
+an automation could be triggered while an edge node was still rejoining the network, resulting
+in a delay before the expected action was correctly reflected in the device state.
+This issue is especially important in a domestic setting because the value of automation depends
+on trustworthy behaviour. A smart home system that reacts inconsistently during recovery peri-
+
+
+                                                                                              39
+Building a Local MQTT Hub with Home Assistant Integration
+
+
+ods may still function technically, but it provides a weaker user experience and a less dependable
+control environment.
+
+
+4.5.3   Mitigation Measures
+
+Several mitigation strategies were introduced to improve reliability. Static IP assignment was
+used to reduce the overhead of repeated network negotiation for Wi-Fi based nodes. MQTT
+retained messages were enabled to provide the latest known state immediately after subscriber
+reconnection, and Last Will and Testament (LWT) messages were used to improve the platform’s
+awareness of device availability. These measures strengthened the state model used by Home
+Assistant and reduced the time during which stale assumptions could persist.
+
+
+4.5.4   Remaining Limitations
+
+These measures did not eliminate every transient state issue, but they substantially improved
+the robustness of local monitoring and automation. As a result, the system became more suit-
+able for practical domestic deployment, even though further refinement would still be valuable
+in a larger-scale implementation. This means that the project successfully addressed reliabil-
+ity at a prototype level, but further work is still needed before claiming fully optimized home
+deployment robustness.
+Table 6 summarizes the main reliability issues observed during testing and the corresponding
+mitigation measures that were introduced.
+
+         Observed issue        Impact on the system Mitigation introduced
+         Device reconnection Slower recovery of Static IP assignment, struc-
+         delay after reboot or current device state and tured reconnection testing,
+         power loss            temporary automation and closer monitoring of ser-
+                               uncertainty.             vice restart behaviour.
+         Silent node / stale Platform could tem- MQTT retained messages
+         state problem         porarily operate on and LWT messages im-
+                               outdated assumptions proved state recovery and
+                               about availability or availability awareness.
+                               state.
+         Temporary inconsis- Short-lived mismatch Home Assistant state han-
+         tency during recov- between          expected dling was strengthened and
+         ery                   and actual device be- the system was evaluated
+                               haviour.                 with conservative automa-
+                                                        tion logic.
+
+   Table 6: Summary of the main reliability issues and corresponding mitigation measures.
+
+
+
+
+                                                                                               40
+Building a Local MQTT Hub with Home Assistant Integration
+
+
+
+4.6    Discussion
+
+Taken together, the results of this project represent a practically meaningful implementation
+of the proposed architecture. Compared with the original project objectives, the system suc-
+cessfully implemented local sensing, local message routing, Home Assistant entity integration,
+household automation behaviour, and dual-protocol support through MQTT over Wi-Fi and Zig-
+bee. This means that the project did not stop at a local broker setup; it implemented a complete
+smart home control chain.
+One of the strongest outcomes of the project is that it connected local automation with multi-
+protocol communication. The platform did not treat MQTT and Zigbee as isolated experiments.
+Instead, it incorporated both into the same Home Assistant based system, where they jointly
+supported smart home behaviour. This is significant because the value of a home automation
+platform depends not only on its ability to collect data, but also on its ability to integrate diverse
+device classes into a coherent control environment.
+Compared with cloud-centric smart home assumptions, the project also highlights the practical
+strengths of an open-source local-first architecture. Using a Raspberry Pi, Mosquitto, Home
+Assistant, Tasmota, and Zigbee-capable hardware made it possible to create a flexible system
+with relatively low cost and strong extensibility while keeping control logic and behavioural
+data within the local network. At the same time, the project remained at the scale of a proto-
+type deployment. The additional baseline latency experiment strengthens the evidence base by
+showing that both communication paths were responsive with zero timeouts across 300 repeated
+trials, while also revealing that they exhibit different performance profiles. MQTT provided a
+more predictable tail, whereas the Zigbee on/off path remained competitive in typical cases but
+displayed heavier outliers. This means that the report now presents a more complete argument:
+Chapter 3 shows how the local-first multi-protocol platform was designed and instrumented, and
+this chapter shows how that same platform behaved when tested in practice. Even so, larger-
+scale evaluation, longer-term reliability testing, and broader timing measurements across more
+device classes would further strengthen the performance claims. Therefore, the current work
+should be seen as a successful implementation and feasibility study, rather than as the final
+word on large-scale smart home deployment.
+
+
+4.7    Chapter Summary
+
+This chapter describes how the project successfully delivered a working local smart home au-
+tomation platform. The system achieved functional local sensing, entity-level integration in
+Home Assistant, and practical household automation behaviour based on environmental condi-
+tions. Importantly, the platform also integrated MQTT over Wi-Fi and Zigbee within the same
+local smart home architecture, unifying heterogeneous IoT communication methods in one sys-
+
+
+                                                                                                   41
+Building a Local MQTT Hub with Home Assistant Integration
+
+
+tem. The added latency comparison further showed that both paths were capable of responsive
+local control, but with different behaviour: MQTT delivered a tighter tail-latency profile, while
+the Zigbee on/off path remained competitive at typical response levels but produced larger oc-
+casional outliers.
+The results therefore present the proposed system as a technically feasible and practically valu-
+able implementation. At the same time, the observed reconnection and state-consistency issues
+indicate that reliability remains an important area for continued refinement. These conclusions
+form the basis for the final reflections and future work discussed in the next chapter.
+
+
+
+
+                                                                                              42
+Building a Local MQTT Hub with Home Assistant Integration
+
+
+
+Chapter 5: Conclusion and Further Work
+
+5.1   Conclusion
+
+This project successfully designed and implemented a local smart home hub that operates in-
+dependently of external cloud services. By combining a Raspberry Pi, the Mosquitto MQTT
+broker, Home Assistant, and heterogeneous edge devices, the project implemented a practical
+smart home platform using low-cost hardware and open-source software while preserving local
+control and data privacy.
+The completed system achieved several important outcomes. First, it established a fully lo-
+cal communication and management architecture in which sensing, message routing, entity ab-
+straction, visualization, and automation all remained within the local area network. Second,
+it successfully integrated both MQTT over Wi-Fi and Zigbee within a single platform, allow-
+ing devices using different IoT communication technologies to coexist within the same smart
+home environment. Third, it supported not only environmental monitoring, but also real house-
+hold automation based on local sensor state and automation logic in Home Assistant. Fourth,
+an additional 300-trial baseline latency comparison showed that both protocol paths completed
+without timeouts, while MQTT exhibited a tighter tail-latency profile and the Zigbee control
+path delivered competitive typical response with heavier occasional outliers.
+Taken together, these results mean that the project delivered a privacy-oriented, resilient, and
+extensible local-first smart home architecture. The project therefore meets its main goal of pro-
+viding a viable alternative to cloud-dependent domestic IoT ecosystems, while also implement-
+ing the practical combination of local automation and multi-protocol device integration. Equally
+importantly, the report now demonstrates not only how such a system can be built, but also how
+its local responsiveness can be evaluated in a reproducible and evidence-based manner.
+
+
+5.2   Reflection
+
+This project provided valuable experience in both technical implementation and system-level
+engineering. At the technical level, it strengthened my understanding of embedded IoT devel-
+opment, MQTT-based messaging, Zigbee networking, Raspberry Pi service deployment, and
+Home Assistant based automation design. Rather than working with these technologies in iso-
+lation, I learned how they interact as parts of a complete operational system. This was particu-
+larly important in moving from simple sensor connectivity toward a platform capable of practical
+home automation.
+One of the most important lessons from the project is that building a smart home system is not
+only about making devices communicate. The more difficult challenge lies in ensuring reli-
+able state tracking, stable reconnection behaviour, protocol interoperability, and maintainable
+
+
+                                                                                              43
+Building a Local MQTT Hub with Home Assistant Integration
+
+
+integration between hardware and software layers. Issues such as device downtime, delayed re-
+connection, and temporary state inconsistency showed that the engineering complexity of home
+automation is often found in robustness rather than in initial connectivity. This project therefore
+improved my appreciation of reliability as a central design concern in real IoT systems.
+Designing the latency comparison further strengthened this understanding. It showed that re-
+sponsiveness in a smart home platform is shaped not only by the wireless protocol itself, but
+also by broker processing, Home Assistant service handling, entity propagation, and the overall
+integration path. As a result, the project deepened my appreciation of system-level evaluation
+as a necessary complement to implementation work.
+The project also reinforced broader professional awareness regarding privacy and responsible
+system design. Because smart home platforms can reveal detailed information about domestic
+behaviour, it is important to treat local data handling, access control, and system resilience as
+ethical as well as technical issues. Designing a local-first architecture made these considerations
+more concrete and helped me better understand how engineering decisions can directly affect
+user trust, safety, and control over personal data.
+
+
+5.3    Further work
+
+Although the current implementation is functional and already delivers local smart home au-
+tomation, there are several clear opportunities for further development. One important direction
+is larger-scale deployment. The present system implements the architecture with a limited num-
+ber of nodes, but future work could extend the platform to multiple rooms and a larger mix of
+Wi-Fi and Zigbee devices in order to evaluate scalability more comprehensively.
+Another important extension would be broader quantitative performance analysis. This project
+now includes an initial baseline latency comparison between MQTT and Zigbee, but future work
+could extend the measurements to more device classes, true sensor-read workloads, longer ob-
+servation periods, reconnection recovery, delivery reliability, and automation consistency un-
+der more controlled test conditions. Such measurements would provide stronger evidence for
+comparing local-first automation with cloud-dependent alternatives and for separating protocol
+effects from application-layer overhead.
+Security hardening also remains an important area for improvement. Future versions of the
+system could introduce stronger transport protection, more granular broker access policies,
+and more formalized device provisioning procedures. Similarly, reliability could be improved
+through better fault recovery mechanisms, more advanced state synchronization, and expanded
+monitoring of node availability.
+Finally, the home automation logic itself can be made more sophisticated. Instead of relying
+mainly on threshold-triggered behaviour, future work could explore multi-condition automation,
+
+
+                                                                                                44
+Building a Local MQTT Hub with Home Assistant Integration
+
+
+context aware rules, longer-term data analysis, and richer interaction between Zigbee and MQTT
+based devices. With these extensions, the system could evolve from a successful prototype into
+a more complete and deployment-ready local smart home platform.
+
+
+NOTE: The total length of the report up to this point should be between 30 and 50 pages.
+
+
+
+
+                                                                                           45
+Building a Local MQTT Hub with Home Assistant Integration
+
+
+
+References
+[1] Asadullah M, Raza A. An Overview of Home Automation Systems. In: 2016 2nd Interna-
+    tional Conference on Robotics and Artificial Intelligence (ICRAI). IEEE; 2016. p. 27-31.
+
+[2] Obaid AJ. Assessment of Smart Home Assistants as an IoT. International Journal of Com-
+    putations, Information and Manufacturing (IJCIM). 2021;1(1).
+
+[3] Bender M, Kirdan E, Pahl MO, Carle G. Open-Source MQTT Evaluation. In: 2021 IEEE
+    18th Annual Consumer Communications & Networking Conference (CCNC). IEEE; 2021.
+    .
+
+[4] Zohourian A, Dadkhah S, Pinto Neto EC, Mahdikhani H, Danso PK, Molyneaux H, et al. IoT
+    Zigbee Device Security: A Comprehensive Review. Internet of Things. 2023;22:100791.
+
+[5] Bylieva D, Lobatyuk V, Bekirogullari Z, Anosova N. Home Assistant of The Future: What
+    is It Like? In: International Scientific Conference on Digital Transformation on Manu-
+    facturing, Infrastructure and Service (DTMIS ’20). Saint Petersburg, Russian Federation:
+    ACM; 2020. .
+
+[6] Kawaguchi R, Bandai M. A Distributed MQTT Broker System for Location-based IoT
+    Applications. In: 2019 IEEE International Conference on Consumer Electronics (ICCE).
+    IEEE; 2019. p. 1-4.
+
+[7] Pradeepa H, Priya C, Saravanan G, Thenmozhi R, Srinivasan C. Smart IoT Solutions for
+    Personalized Health: MQTT-based Blood Pressure Monitoring System. In: 2023 7th Inter-
+    national Conference on Electronics, Communication and Aerospace Technology (ICECA).
+    IEEE; 2023. .
+
+[8] Lakshminarayana S, Praseed A, Thilagam PS. Securing the IoT Application Layer From an
+    MQTT Protocol Perspective: Challenges and Research Prospects. IEEE Communications
+    Surveys & Tutorials. 2024;26(4):2510-46.
+
+[9] Patel C, Doshi N. A Novel MQTT Security Framework in Generic IoT Model. Procedia
+    Computer Science. 2020;171:1399-408.
+
+
+
+
+                                                                                         46
+Building a Local MQTT Hub with Home Assistant Integration
+
+
+
+Acknowledgment
+I would like to express my sincere gratitude to my supervisor for the guidance, patience, and
+constructive feedback provided throughout this project. Their advice helped me refine both the
+technical direction of the work and the overall structure of the report, and their support was
+invaluable in keeping the project focused and achievable.
+
+I would also like to thank the staff involved in the final-year project process at the University for
+their organization, coordination, and support. Their work in arranging the project framework,
+providing administrative guidance, and maintaining the overall progress of the programme cre-
+ated a stable environment in which this work could be completed.
+
+Finally, I am deeply grateful to my parents for their continued encouragement, understanding,
+and support throughout my studies. Their confidence in me has been a constant source of moti-
+vation, and I would not have reached this stage without them.
+
+
+
+
+                                                                                                  47
+Building a Local MQTT Hub with Home Assistant Integration
+
+
+
+Appendices
+Disclaimer
+This report is submitted as part requirement for the undergraduate degree programme at Queen
+Mary University of London, and Beijing University of Posts and Telecommunications. It is the
+product of my own labour except where indicated in the text. The report may be freely copied
+and distributed provided the source is acknowledged.
+
+
+BUPT No.: 2022213058
+QMUL No.: 221165120
+Full Name (Pin Yin): Tan Yue
+Full Name (Chinese): 谭岳
+
+
+Signature: 谭岳
+
+
+Date: 13-04-2026
+
+
+
+
+                                                                                         48
+Building a Local MQTT Hub with Home Assistant Integration
+
+
+
+Acknowledgement of using Generative AI
+
+I acknowledge the use of the following Generative AI tool during the development of this project
+and the preparation of this report.
+
+Publisher     Name, version, URL                        Use                  Section
+OpenAI        ChatGPT 5.4               Used to assist with background ma- Chapter 2; Chap-
+              https://chatgpt.          terial collection and the organiza- ter 3; Chapter 4
+              com/                      tion of technical information dur-
+                                        ing the literature review stage. It
+                                        was also used to support debugging
+                                        during implementation, including
+                                        checking possible causes of code
+                                        errors, clarifying configuration is-
+                                        sues, and suggesting directions for
+                                        troubleshooting. Any generated
+                                        suggestions were reviewed, tested,
+                                        and adapted by me before being in-
+                                        corporated into the project or report.
+
+I confirm that the submitted work is my own, and that all use of Generative AI has been appro-
+priately acknowledged.
+
+
+
+
+                                                                                             49
+Building a Local MQTT Hub with Home Assistant Integration
+
+
+
+                   北京邮电大学 本科毕业设计（论文）任务书
+                               Project Specification Form
+                                      Part 2 - Student
+ 学院                International 专业            Telecommunications Engineering with
+ School            School        Programme     Management
+ 姓                               名
+                   Tan                         Yue
+ Family name                     First Name
+ BUPT 学号                         QM 学号                        班级
+                   2022213058                  221165120                  2022215102
+ BUPT number                     QM number                    Class
+ 论文题目                     Building a Local MQTT Hub with Home Assistant Integration
+ Project Title
+ 论文概述              I. Background and Project Objectives
+ Project outline        The necessity of this project stems from many drawbacks of current
+                   commercial smart home systems, which suffer from over-reliance on cloud
+ Write about       services, leading to significant privacy risks, high control latency, and system
+ 500-800 words     unreliability during internet outages. Users currently lack complete data
+                   ownership and face vendor lock-in.
+ Please refer to        This project offers a robust, open-source solution by integrating a local
+ Project Student   MQTT Hub on a Raspberry Pi with Home Assistant. The core value is
+ Handbook          achieving local control and high security, ensuring all data processing remains
+ section 3.2       within the home network. By utilizing the lightweight MQTT protocol, the
+                   system delivers milliseconds-level response latency, drastically improving user
+                   experience and system stability compared to cloud equivalents. Furthermore,
+                   HA’s open nature guarantees broad device compatibility and offers users
+                   unparalleled customization and control over their smart living environment,
+                   making it a necessary blueprint for the next generation of privacy-focused, high-
+                   performance smart homes.
+                       Key Characteristics:
+                       • Privacy and Security: Its internet-independent characteristic allows all
+                           smart device data to be processed and stored within the local network,
+                           reducing reliance on cloud services and significantly enhancing user
+                           privacy and security.
+                       • Reliability and Low Latency: Leveraging the MQTT protocol, the
+                           platform ensures high reliability and minimal latency, providing rapid
+                           response to user commands. This offers a more stable and seamless user
+                           experience compared to traditional cloud-based smart home systems.
+                       • High Compatibility and Usability: The open-source nature of Home
+                           Assistant enables high device compatibility, integration, and ease of
+                           use. Users can easily connect and manage various smart devices through
+                           a unified interface while implementing efficient automation features.
+                        Objectives :
+                       • Establish a Local, Secure Hub: Successfully deploy a local MQTT
+                           Broker with strict authentication to ensure all communications remain
+                           within the local network, prioritizing privacy.
+                       • Achieve Complete State Awareness: Implement advanced MQTT
+                           features:
+                                o QoS 1 for reliable message delivery.
+
+
+                                                                                                   1
+                                                                                                  50
+Building a Local MQTT Hub with Home Assistant Integration
+
+
+
+                               o      Retained Messages for instant state recovery upon client
+                                      restart.
+                                 o LWT for immediate fault detection and availability monitoring.
+                        • Enable Automated Integration: Utilize the Home Assistant MQTT
+                             Discovery Protocol to enable a "zero-configuration" process for
+                             integrating new devices.
+                        • Demonstrate Superior Performance: Validate through
+                             experimentation that the local Hub provides lower, more stable control
+                             latency compared to cloud-based alternatives.
+                   II. Data Acquisition
+                         Data acquisition primarily involves devices running Tasmota firmware
+                   (e.g., temperature, light, and motion sensors). These MQTT clients connect via
+                   Wi-Fi to the Raspberry Pi acting as the MQTT Broker (Mosquitto), publishing
+                   real-time environmental data in JSON format to specific MQTT Topics. Home
+                   Assistant utilizes this data for automation, such such as regulating AC
+                   temperature based on sensor readings or controlling blinds based on light levels,
+                   alongside providing remote monitoring capabilities.
+                   III. Interaction Logic
+                         The core of the system’s robust bidirectional interaction logic lies in the
+                   MQTT protocol. When an IoT device measures data, it publishes this data to a
+                   State Topic on the Hub. The Hub forwards the message to subscribing clients,
+                   like the Home Assistant application, which then parses the JSON data and
+                   updates the user dashboard. Conversely, Home Assistant, triggered by a user
+                   command or automation rule, publishes a control command (e.g., turn on a
+                   light) to a Command Topic. The IoT device subscribes to this topic, executes
+                   the operation, and then publishes its updated state back, completing a reliable
+                   control loop.
+                   IV. Methodology and Core Techniques
+                         This project's methodology is centered on building a highly resilient, state-
+                   aware, and automatically configurable system using two open-source
+                   technologies: the MQTT Protocol and the Home Assistant.
+                        Core Technologies Introduction:
+                        • MQTT (Message Queuing Telemetry Transport): MQTT is a
+                             lightweight, Publish/Subscribe messaging protocol ideal for constrained
+                             IoT devices and low-bandwidth, high-latency networks. Its core
+                             strength lies in decoupling the message publishers (devices) from the
+                             subscribers (Home Assistant), routing all communication through a
+                             central Broker.[1]
+                        • Home Assistant (HA): HA serves as the project's application layer,
+                             acting as a powerful, open-source data aggregation and state
+                             management platform. It provides the user interface (Lovelace), the
+                             automation engine, and the standardized framework necessary to turn
+                             raw MQTT messages into meaningful, actionable smart home
+                             entities.[2]
+                   V. Experimentation and Validation
+                        • Latency Testing: Measuring time from HA command to device
+                             execution.
+                        • Reliability/Stress Testing: Testing performance under a high volume of
+                             messages or device disconnections.
+                   VI. Programming language / database/ software package and hardware
+
+
+                                                                                                      2
+                                                                                                     51
+Building a Local MQTT Hub with Home Assistant Integration
+
+
+
+                        The project utilizes a Raspberry Pi as the central Hub and various Tasmota-
+                   flashed devices as endpoints. Key software includes Mosquitto (Broker) and
+                   Home Assistant (Client/Control Platform). The development will involve
+                   Python for HA scripting and automation, and C/C++ for device firmware
+                   development.
+                   VII. Background Material Consulted
+                        [1] MQTT Protocol Specification. "MQTT 5 Specification" Available
+                             from: MQTT Specification.
+                        [2] Home Assistant Documentation. Available from: Automating Home
+                             Assistant - Home Assistant
+
+
+
+
+ 道德规范              Please confirm by checking the box:
+ Ethics
+                   ☒ I confirm that I have discussed ethical issues with my supervisor.
+
+
+
+
+                                                                                                   3
+                                                                                                  52
+Building a Local MQTT Hub with Home Assistant Integration
+
+
+
+ Please discuss    Summary of ethical issues:
+ ethical issues    1. Data Storage：Although this project removes cloud reliance, it aggregates
+ with your         highly granular behavioral data (e.g., occupancy times, sleep patterns, energy
+ supervisor.       usage) within the user's home. The ethical issue here distinguishes itself from
+                   external hacking; it concerns the accumulation and retention of sensitive data.
+ Please refer to   Without strict data minimization policies (auto-purging old history) or
+ Project Student   encryption-at-rest, the physical theft of the Raspberry Pi or improper disposal of
+ Handbook          the SD card would expose a permanent profile of the user’s private life to
+ section 4.1       anyone who possesses the hardware, violating privacy even without internet
+ and               connectivity.
+ Project Ethics    2. Cybersecurity and Local-Network Exposure： This issue focuses on
+ Guidance          active malicious intrusion via the Local Area Network (LAN). At the transport
+                   layer, the MQTT protocol's plaintext transmission characteristics render it
+                   highly susceptible to man-in-the-middle attacks and command hijacking if TLS
+                   encryption and strong authentication are not enabled. At the application layer,
+                   Home Assistant's long-term retention of vast sensor data may be exploited to
+                   analyse users' daily routines, thereby compromising deep behavioural privacy.
+                   Concurrently, firmware vulnerabilities in edge devices and improper public
+                   network exposure configurations could serve as entry points for internal
+                   network penetration, triggering cascading risks ranging from digital credential
+                   loss to compromised physical environment security.
+                   3. Reliability and Device Mis-control： Distinct from malicious attacks, this
+                   concern addresses unintentional system failures caused by bugs or hardware
+                   limitations. Since the project automates physical appliances (e.g., heaters,
+                   blinds), a "false positive" sensor reading, network packet loss, or a logic error in
+                   Home Assistant could lead to tangible physical harm. For example, if the system
+                   fails to deliver a "turn off" command to a high-power appliance due to network
+                   congestion, it could result in property damage or fire hazards. The ethical
+                   burden lies in ensuring that convenience does not compromise safety,
+                   necessitating rigorous testing of fail-safe mechanisms like LWT and QoS 1.
+                   4. Passive Surveillance： When deployed in multi-occupant environments
+                   (homes, dormitories, offices), Home Assistant collects sensor data via MQTT
+                   (e.g., human presence sensors, cameras, smart door locks). While the system
+                   administrator holds full permissions, other household members, visitors, or
+                   flatmates may be unaware their data is being recorded, rendering them passive
+                   data subjects. Without explicit consent mechanisms, the system effectively
+                   conducts digital surveillance without authorisation. This contravenes the
+                   principle of informed consent. Furthermore, through the aggregated analysis of
+                   long-term data, one could infer highly sensitive information about users'
+                   lifestyle habits, religious beliefs (such as specific prayer times), and health
+                   conditions (such as frequent night-time toilet visits). Should the project fail to
+                   adhere to the Data Minimisation Principle during data processing – that is,
+                   collecting only the minimum data necessary to fulfil its functions – and instead
+                   indiscriminately record all high-frequency raw data, this constitutes an ethical
+                   risk.
+
+
+
+
+                                                                                                      4
+                                                                                                     53
+Building a Local MQTT Hub with Home Assistant Integration
+
+
+
+ 中期目标              1. Complete the basic configuration of the Raspberry Pi.
+ Mid-term          2. Install the Mosquitto Broker and configure mandatory username and
+ target.           password authentication.
+                   3. Flash at least one ESP device with Tasmota firmware and configure its Wi-Fi
+ It must be        and local MQTT Broker credentials.
+ tangible          4. Configure the Home Assistant platform, install the MQTT integration, and
+ outcomes,         successfully connect it to the local Mosquitto Broker.
+ E.g. software,    5. Design a basic concept diagram for the Lovelace Dashboard.
+ hardware or
+ simulation.
+
+ It will be
+ assessed at the
+ mid-term oral.
+
+
+
+
+                                                                                                 5
+                                                                                                54
+   Building a Local MQTT Hub with Home Assistant Integration
+
+
+
+                                    Work Plan (Gantt Chart)
+   Fill in the sub-tasks and insert a letter X in the cells to show the extent of each task
+
+                                                Nov    Nov Dec      Dec Jan      Jan Feb      Feb Mar Mar Apr         Apr
+                                                1-15   16-30 1-15   16-31 1-15   16-31 1-15   16-28 1-15 16-31 1-15   16-30
+
+Task 1 Set up an MQTT broker (e.g., Mosquitto) on a Raspberry Pi.
+Raspberry Pi OS Setup & Networking:
+Install the Raspberry Pi OS and configure
+static IP addressing for reliable network        X
+access.
+Mosquitto Installation and Initial
+Security: Install the Mosquitto Broker and
+configure mandatory username and                        X     X
+password authentication.
+Access Control List (ACL)
+Configuration: Define and implement
+initial ACLs to restrict which users/devices                         X            X     X
+can publish and subscribe to critical topics.
+
+
+
+Task 2 Integrate Tasmota and Zigbee devices with the local MQTT broker.
+Tasmota Device Firmware Setup: Flash
+at least one ESP device with Tasmota
+firmware and configure its Wi-Fi and local              X
+MQTT Broker credentials.
+Zigbee Setup: Set up Zigbee gateway
+software (e.g., Zigbee2MQTT) on the                           X
+Pi/network.
+Zigbee Configuration: Configure Zigbee
+gateway software to bridge Zigbee                                    X
+messages to the local Mosquitto Broker.
+MQTT Feature Configuration
+(LWT/Retain): For key devices, configure
+Last Will and Testament (LWT) and
+Retained Messages settings in the                                                 X     X X
+Tasmota/Zigbee2MQTT configuration to
+guarantee state awareness.
+
+Task 3 Configure Home Assistant as a control dashboard for the devices.
+HA MQTT Integration Setup: Configure
+the Home Assistant platform, install the
+MQTT integration, and successfully                            X      X
+connect it to the local Mosquitto Broker.
+MQTT Discovery Activation: Verify and
+ensure that Home Assistant MQTT
+Discovery is functional, allowing Tasmota                                         X     X
+and Zigbee devices to be automatically
+recognized as HA entities.
+
+
+
+                                                                                                               6
+                                                                                                              55
+   Building a Local MQTT Hub with Home Assistant Integration
+
+
+
+Lovelace Dashboard Visualization:
+Design and create a user-friendly Lovelace
+dashboard to display the status, history, and
+                                                                X   X
+control interfaces for all integrated devices.
+
+
+
+Task 4 Implement and test a unique local automation scenario.
+Complex Automation Logic Design:                                X
+Define and implement a unique, multi-
+condition automation script.
+End-to-End Latency Measurement:                                     X   X
+Execute the automation and measure the
+total end-to-end latency (from trigger event
+to final device action) using high-resolution
+time stamps.
+Reliability Test (Automation Integrity):                                     X   X
+Perform repeated runs of the automation
+while simulating minor network
+interference or a sensor missing one update,
+verifying that the automation logic executes
+reliably without failure.
+
+
+
+
+                                                                             7
+                                                                            56
+Building a Local MQTT Hub with Home Assistant Integration
+
+
+
+               北京邮电大学 本科毕业设计（论文）初期进度报告
+                           Project Early-term Progress Report
+ 学院                   International 专业                    Telecommunications Engineering with
+ School               School            Programme         Management
+ 姓                                      名
+                      TAN                                 Yue
+ Family name                            First Name
+ BUPT 学号                                QM 学号                               班级
+                      2022213058                          221165120                      2022215102
+ BUPT number                            QM number                           Class
+ 论文题目                 Building a Local MQTT Hub with Home Assistant Integration
+ Project Title
+ Literature Review:
+ 1. Introduction
+ The advent of the Internet of Things (IoT) has catalyzed a paradigm shift in domestic
+ environments, evolving traditional homes into "Smart Homes." This transformation allows for the
+ intelligent monitoring and control of appliances, lighting, and environmental systems, aiming to
+ improve energy efficiency, security, and user comfort [1]. However, the rapid proliferation of these
+ technologies has outpaced the development of unified standards, leading to a fragmented landscape
+ of incompatible devices and protocols.
+ Furthermore, the majority of current commercial smart home solutions utilize cloud-centric
+ architectures. While convenient, these architectures introduce critical dependencies on internet
+ stability and external servers. This reliance creates significant vulnerabilities regarding latency
+ (delay in response), reliability (failure during internet outages), and data privacy (exposure of
+ sensitive user habits to third parties). This review critically analyzes the existing literature
+ surrounding smart home architectures, the comparative efficiency of communication protocols
+ (specifically MQTT and Zigbee), and the security challenges inherent in IoT. The analysis serves to
+ justify the design of a local, offline-capable smart home hub that prioritizes interoperability and
+ privacy.
+ 2. Smart Home Architectures and Control Paradigms
+ 2.1 The Challenge of Heterogeneity
+ A primary challenge identified in the literature is the "heterogeneity" of the IoT landscape. Devices
+ from different manufacturers often utilize proprietary standards, making them incapable of
+ communicating with one another. Obiad et al. emphasize that without a central unifying node, a
+ smart home is merely a collection of isolated gadgets rather than a cohesive system [2].
+ To address this, the concept of the Smart Home Assistant (SHA) has emerged. Research indicates
+ that modern SHAs must act as a bridge, translating various "languages" (protocols) into a unified
+ interface [2]. While commercial assistants (like Amazon Alexa or Google Home) fulfill this role,
+ they predominantly operate in the cloud. The literature suggests a gap for systems that perform this
+ integration locally, processing logic at the "edge" of the network rather than in remote data centers.
+ 2.2 Centralized Management Systems
+ The literature generally categorizes home automation systems (HAS) into centralized and
+ distributed architectures. Centralized systems, where a single controller manages all nodes, offer
+ superior ease of management and consistency. An overview of home automation systems highlights
+ that centralized control is essential for implementing complex automation scenarios (e.g., turning
+ off all lights when the user leaves) [1]. However, the central controller must be robust. The use of
+ open-source platforms like Home Assistant running on powerful single-board computers (like the
+ Raspberry Pi) is supported by the trend towards open, adaptable middleware that can support
+ diverse hardware without vendor lock-in [10].
+ 3. Communication Protocols in IoT
+ The efficiency of a local hub is defined by the protocols it uses to communicate with end devices.
+ The literature strongly advocates for MQTT for IP-based communication and Zigbee for sensor
+ networks.
+
+
+                                                                                                      1
+                                                                                                     57
+Building a Local MQTT Hub with Home Assistant Integration
+
+
+
+ 3.1 MQTT (Message Queuing Telemetry Transport)
+ MQTT is a lightweight messaging protocol running on top of the TCP/IP stack, designed
+ specifically for constrained environments (low bandwidth, high latency).
+      • The Publish/Subscribe Model: Unlike the traditional Request/Response model (HTTP),
+          MQTT uses a "Publish/Subscribe" pattern. Devices publish messages to a "topic" on a
+          central broker, and other devices subscribe to that topic. This decoupling allows for highly
+          scalable and asynchronous communication.
+      • Performance Evaluation: A critical study comparing open-source MQTT brokers—
+          including Mosquitto, Emqttd, and VerneMQ—reveals significant performance disparities.
+          The evaluation demonstrates that Mosquitto (the broker selected for this project) achieves
+          the highest message throughput and the lowest latency among the tested brokers [3]. This
+          empirical evidence justifies the choice of Mosquitto for a Raspberry Pi-based system,
+          where hardware resources are limited compared to enterprise servers.
+      • Reliability in Critical Systems: The robustness of MQTT is further validated by its
+          application in healthcare. Al-Nafjan’s research on a blood pressure monitoring system
+          proves that MQTT can handle real-time, critical data streams with high reliability [4]. If the
+          protocol is sufficiently stable for transmitting medical data, it exceeds the reliability
+          requirements for standard home automation tasks, such as lighting control.
+      • Scalability: Research into distributed MQTT systems indicates that the protocol is not just
+          for small networks; it can scale to handle location-based services and large sensor arrays,
+          supporting the project's long-term goal of adding multiple device types [5].
+ 3.2 Zigbee Technology
+ While Wi-Fi is suitable for powered devices, it is inefficient for battery-operated sensors. The
+ literature highlights Zigbee (based on IEEE 802.15.4) as the optimal complementary protocol.
+      • Mesh Networking Topology: A key feature of Zigbee is its mesh networking capability.
+          Asadullah explains that in a Zigbee network, mains-powered devices (like light bulbs) act
+          as routers, relaying messages from distant sensors back to the coordinator (the hub) [6].
+          This extends the network's physical range significantly beyond that of a single Wi-Fi
+          router.
+      • Energy Efficiency: Zigbee is designed for low data rates and intermittent transmission. The
+          literature notes that this design allows Zigbee sensors to operate for years on a single coin-
+          cell battery, a crucial factor for a "set-and-forget" smart home maintenance experience [6].
+ 4. Security and Privacy Challenges
+ The shift towards a Local Hub is largely driven by security concerns. The reviewed literature
+ exposes severe vulnerabilities in standard, cloud-connected IoT implementations.
+ 4.1 Vulnerabilities in MQTT
+ Despite its efficiency, MQTT was not originally designed with security as a primary feature. A
+ comprehensive review by Mishra and Khedkar identifies several critical security gaps in standard
+ MQTT deployments [7]:
+      • Lack of Default Encryption: By default, MQTT sends messages (including usernames and
+          passwords) in plain text. This makes the system highly susceptible to eavesdropping and
+          packet sniffing by malicious actors on the network.
+      • Authentication Weaknesses: Many deployments fail to implement robust client
+          authentication, allowing unauthorized devices to publish fake commands to the broker.
+ 4.2 Mitigation Strategies
+ To secure an MQTT-based system, Ramadhani proposes a "Secure MQTT" framework. The
+ literature emphasizes two mandatory implementations:
+      1. TLS/SSL Encryption: Wrapping the MQTT traffic in a secure layer (SSL) to prevent Man-
+          in-the-Middle (MitM) attacks.
+      2. Access Control Lists (ACLs): Restricting which devices can publish or subscribe to
+          specific topics [8]. The project’s decision to keep traffic local (LAN-only) acts as a primary
+          defense layer, but the literature suggests that internal authentication remains necessary to
+          prevent local unauthorized access.
+ 4.3 Zigbee Security Risks
+
+
+                                                                                                       2
+                                                                                                      58
+Building a Local MQTT Hub with Home Assistant Integration
+
+
+
+ Zigbee networks also face specific threats. A comprehensive review of Zigbee security outlines
+ risks such as key sniffing (intercepting the network key during device pairing) and replay attacks
+ (recording a signal to unlock a door and playing it back later) [9]. These findings reinforce the
+ necessity of a secure, isolated local environment where the physical range of the network is
+ controlled.
+ 5. Conclusion and Gap Analysis
+ Synthesizing the reviewed literature reveals a clear gap between commercial usability and data
+ sovereignty.
+     • The Gap: Commercial systems offer ease of use but compromise privacy and reliability by
+          relying on the cloud. Academic prototypes often focus on singular aspects (security or
+          performance) but rarely integrate diverse protocols (Wi-Fi and Zigbee) into a user-friendly,
+          offline dashboard.
+     • Project Contribution: This project addresses this gap by engineering a Local MQTT Hub.
+          By integrating Mosquitto (proven for performance [3]), Home Assistant (for centralized
+          logic [2]), and Zigbee (for low-power mesh networking [6]) onto a single Raspberry Pi, the
+          project creates a system that is:
+               1. Resilient: Operational during internet outages [10].
+               2. Private: Mitigating cloud-based attack vectors [7, 8].
+               3. Interoperable: Bridging the gap between disparate IoT standards.
+
+ Reference:
+          [1]    Asadullah M, Raza A. An overview of home automation systems. In: 2016 2nd
+    International Conference on Robotics and Artificial Intelligence (ICRAI) [Internet].
+    Rawalpindi, Pakistan: IEEE; 2016 [cited 2026 Jan 9]. p. 27–31. Available from:
+    https://ieeexplore.ieee.org/document/7791223/
+          [2]    Obaid AJ. Assessment of Smart Home Assistants as an IoT. Int J CIM [Internet].
+    2021 Dec 19 [cited 2026 Jan 9];1(1). Available from:
+    https://journals.gaftim.com/index.php/ijcim/article/view/34
+          [3]    Melvin Bender∗, Erkin Kirdan†∗, Marc-Oliver Pahl‡∗, Georg Carle∗. Open-
+    Source MQTT Evaluation Available from: Open-Source MQTT Evaluation | IEEE
+    Conference Publication | IEEE Xplore
+          [4]    H P, Priya C, G S, Thenmozhi R, Srinivasan C. Smart IoT Solutions for
+    Personalized Health: MQTT- Based Blood Pressure Monitoring System. In: 2023 7th
+    International Conference on Electronics, Communication and Aerospace Technology (ICECA)
+    [Internet]. Coimbatore, India: IEEE; 2023 [cited 2026 Jan 10]. p. 1369–73. Available from:
+    https://ieeexplore.ieee.org/document/10395748/
+          [5]    Kawaguchi R, Bandai M. A Distributed MQTT Broker System for Location-based
+    IoT Applications. In: 2019 IEEE International Conference on Consumer Electronics (ICCE)
+    [Internet]. Las Vegas, NV, USA: IEEE; 2019 [cited 2026 Jan 9]. p. 1–4. Available from:
+    https://ieeexplore.ieee.org/document/8662069/
+          [6]    Gill K, Yang SH, Yao F, Lu X. A zigbee-based home automation system. IEEE
+    Trans Consumer Electron. 2009 May;55(2):422–30.
+          [7]    Asadullah M, Raza A. An overview of home automation systems. In: 2016 2nd
+    International Conference on Robotics and Artificial Intelligence (ICRAI) [Internet].
+    Rawalpindi, Pakistan: IEEE; 2016 [cited 2026 Jan 9]. p. 27–31. Available from:
+    https://ieeexplore.ieee.org/document/7791223/
+          [8]    Singh M, Rajan MA, Shivraj VL, Balamuralidhar P. Secure MQTT for Internet of
+    Things (IoT). In: 2015 Fifth International Conference on Communication Systems and
+    Network Technologies [Internet]. Gwalior, India: IEEE; 2015 [cited 2026 Jan 9]. p. 746–51.
+    Available from: http://ieeexplore.ieee.org/document/7280018/
+          [9]    Zohourian A, Dadkhah S, Neto ECP, Mahdikhani H, Danso PK, Molyneaux H, et
+    al. IoT Zigbee device security: A comprehensive review. Internet of Things. 2023
+    July;22:100791.
+
+ Summary of Progress:
+
+                                                                                                      3
+                                                                                                     59
+Building a Local MQTT Hub with Home Assistant Integration
+
+
+
+      Hardware Initialization: Successfully configured the Raspberry Pi with a stable operating
+ system and assigned static IP addresses to prevent device disconnection.
+      MQTT Broker Deployment: Installed Mosquitto and implemented a simple secure access
+ policy. I have verified that the broker successfully rejects unauthenticated login attempts, as
+ recommended by security literature.
+ 是否符合进度？On schedule as per GANTT chart?
+ YES
+ 下一步 Next steps:
+ The next phases of the project involve expanding the hardware fleet and the software logic:
+     1. Firmware Customization (Tasmota): I will flash at least one ESP-based Wi-Fi device with
+          Tasmota. Unlike stock firmwares, Tasmota is designed specifically for local MQTT
+          control, which eliminates the need for manufacturer-specific cloud apps.
+     2. Zigbee Integration: I plan to integrate Zigbee sensors (e.g., temperature or motion sensors)
+        using a coordinator. This will require configuring a bridge to translate Zigbee signals into
+        MQTT messages.
+
+
+
+
+                                                                                                        4
+                                                                                                       60
+Building a Local MQTT Hub with Home Assistant Integration
+
+
+
+               北京邮电大学 本科毕业设计（论文）中期进度报告
+                           Project Mid-term Progress Report
+学院            International 专业             Telecommunications Engineering with
+School        School         Programme     Management
+姓                            名
+              TAN                          Yue
+Family name                  First Name
+BUPT 学号                      QM 学号                          班级
+              2022213058                   221165120                    2022215102
+BUPT number                  QM number                      Class
+论文题目          Building a Local MQTT Hub with Home Assistant Integration
+Project Title
+是否完成任务书中所定的中期目标？Targets met (as set in the Specification)?
+Yes.
+已完成工作 Finished work:
+This project, titled "Localized IoT Smart Home Monitoring System," has reached its mid-term
+milestone, successfully bridging the gap between low-level hardware sensing and high-level
+enterprise service management. The primary objective is to develop a system that ensures data
+privacy by keeping all communications within the local network while maintaining professional-
+grade extensibility.
+
+1.Project Foundation and Survey results
+The core objective of this project is to develop a "Localized IoT Ecosystem" that operates
+independently of external cloud services, thereby ensuring maximum data privacy and system
+reliability. During the initial research phase, a comprehensive survey was conducted to compare
+cloud-dependent platforms with decentralized local solutions. The research concluded that the
+MQTT protocol, managed by a Mosquitto broker on a Raspberry Pi, provides the most efficient
+"Publish/Subscribe" model for resource-constrained edge devices like the ESP8266.
+The requirement analysis prioritized Edge Stability and Maintenance Efficiency. This led to the
+selection of Tasmota as the primary firmware. Unlike custom-coded solutions, Tasmota follows a
+"Configuration-over-Code" logic, providing a mature web-based management interface. This
+allows for instantaneous hardware adjustments—such as mapping DHT11 data pins or configuring
+the I2C bus—without the need for time-consuming recompilation. The system is designed to
+maintain 100% functionality during external internet outages, provided that the local area network
+(LAN) remains operational—a critical requirement for ensuring that home automation remains
+resilient without relying on wide-area network (WAN) connectivity.
+
+2.Requirement Analysis
+The architecture of the Local MQTT Hub is designed to transition from a single-sensor application
+to a multi-node ecosystem. The requirements are categorized into functional capabilities (what the
+hub does) and non-functional capabilities (how the hub performs).
+                                    Functional Requirements
+     1. Centralized Message Brokerage: The system must host a dedicated Mosquitto MQTT
+        Broker on the Raspberry Pi to act as the single point of contact for all IoT nodes. It must
+        support the Publish/Subscribe (Pub/Sub) model to decouple data producers (sensors) from
+        data consumers (dashboards/actuators).
+     2. Asynchronous Data Routing: The Hub must handle asynchronous message delivery,
+        allowing the ESP8266 to publish telemetry data (e.g., Temperature and Humidity readings)
+        without waiting for a confirmation from the receiver, thus optimizing battery and processor
+        resources.
+     3. Standardized Data Payload: To ensure interoperability between heterogeneous devices
+        (Tasmota, ESPHome, or custom scripts), the Hub requires all messages to be encapsulated
+        in JSON format. This allows for consistent parsing and easier integration of new device
+
+                                                                                                       1
+                                                                                                      61
+Building a Local MQTT Hub with Home Assistant Integration
+
+
+
+         types.
+    4.   State Persistence & Retained Messages: The Hub must support "Retained Messages" for
+         critical device states (e.g., the last known status of a relay), ensuring that new subscribers
+         receive the current state immediately upon connection.
+    5.   Multi-Node Scalability: The infrastructure must be capable of managing dozens of
+         concurrent connections, allowing for the future addition of smart plugs, light switches, and
+         additional environmental sensors without reconfiguring the core broker.
+                                     Non-Functional Requirements
+    1.   WAN Independence (Local-First Resilience): A primary architectural requirement is
+         Internet Independence. The system must maintain full operational capacity during external
+         internet outages. All communication is strictly bound to the Local Area Network (LAN),
+         ensuring that local automations (e.g., triggering a fan based on temperature) execute as
+         long as the internal Wi-Fi is active.
+    2.   Privacy-by-Design: To eliminate the risks associated with third-party cloud data leaks, the
+         Hub must ensure that no telemetry or control packets leave the physical boundaries of the
+         home network. Data sovereignty is maintained by storing all logs locally on the Raspberry
+         Pi.
+    3.   Low Latency Execution: The Hub must achieve near-instantaneous response times. The
+         end-to-end latency should be maintained under 200ms, which is significantly faster than
+         cloud-based alternatives.
+    4.   High Availability & Reliability: As the central hub, the Mosquitto service on the
+         Raspberry Pi must have a high uptime. The system should implement automatic service
+         restarts and "Last Will and Testament" (LWT) messages to alert the system if an edge node
+         (ESP8266) goes offline unexpectedly.
+    5.   Ease of Maintenance (Configuration-over-Code): By utilizing Tasmota on the edge
+         nodes, the system must allow for "over-the-air" configuration changes via a web interface.
+         This removes the need for physical access or specialized programming tools once the
+         devices are deployed.
+
+3.System Design and Architectural Logic
+The architecture is structured into a streamlined three-tier model: the Hardware Layer, the
+Messaging Layer, and the Visualization Layer. At the hardware level, ESP8266 installs Tasmota to
+act as an edge computing node. Now it have directly interfaced with a DHT11 sensor for
+Temperature Humidity data collection and an SSD1306 OLED module via the I2C bus for
+immediate local feedback. In future designs, it can also connect smart furniture and more sensors to
+the entire system.
+Transitioning to the messaging core, the project utilizes a Raspberry Pi running Home Assistant OS
+as the central nervous system. The Mosquitto MQTT Broker facilitates asynchronous
+communication, where the ESP8266 publishes sensor data to specific telemetry topics (e.g.,
+tele/tasmota/SENSOR). This decoupled design ensures that the ESP8266 can independently
+manage the local OLED display logic, while the Raspberry Pi serves as a centralized intelligence
+hub. Specifically, the Raspberry Pi remotely receives environmental telemetry from the DHT11
+sensor via the ESP8266 and maintains persistent data logs for historical analysis. Furthermore, it
+orchestrates localized automation sequences; for instance, the system can automatically trigger
+smart appliances, such as an air conditioner or humidifier, whenever real-time sensor data exceeds
+or falls below pre-defined environmental thresholds. The following YAML configuration illustrates
+the practical application of environmental intelligence within the Home Assistant platform. By
+bridging the gap between digital telemetry and physical actuators, the system autonomously
+regulates the indoor climate based on precise sensor feedback.
+  alias: "Auto Cool Down"
+  description: "Turn on AC when temperature is too high"
+  trigger:
+     - platform: numeric_state
+        entity_id: sensor.tasmota_dht11_temperature
+
+
+                                                                                                           2
+                                                                                                          62
+Building a Local MQTT Hub with Home Assistant Integration
+
+
+
+       above: 28
+ condition: []
+ action:
+    - service: switch.turn_on
+       target:
+          entity_id: switch.air_conditioner_plug
+ mode: single
+This architecture eliminates single points of failure in the communication chain and provides a
+robust framework for monitoring home environmental conditions locally.
+The design of the GUI on the Raspberry Pi is the final link in the IoT chain, transforming raw
+MQTT telemetry into actionable human insights. For this project, the visualization layer is built
+upon the Home Assistant Lovelace UI, which serves as a highly customizable, web-based
+dashboard for the Local MQTT Hub.
+
+
+
+
+4. Implementation and Preliminary Results
+The hardware prototype is currently fully operational, utilizing the Tasmota firmware to bridge the
+gap between physical sensors and the network layer. The configuration of the ESP8266 follows a
+systematic deployment: after the initial firmware flashing, the device is integrated into the local
+network by assigning Wi-Fi credentials via its web-based access point. Within the Tasmota
+interface, GPIO pins are meticulously mapped to their respective hardware components—
+specifically assigning a data pin for the DHT11 and defining the SCL and SDA pins for the I2C-
+based OLED display. To finalize the edge setup, MQTT parameters including the Host IP of the
+Raspberry Pi, Port 1883, and authentication credentials are provided, enabling the ESP8266 to
+communicate with the central gateway.
+A defining achievement of this implementation is the system's complete autonomy from the
+external internet. By hosting all critical services—including the MQTT broker and the automation
+engine—locally on the Raspberry Pi, the entire ecosystem operates exclusively within the Local
+Area Network (LAN). This "Local-First" architecture ensures that the system maintains 100%
+functionality and stability even during wide-area network (WAN) outages. Furthermore, by
+eliminating the need to transmit telemetry data to third-party cloud servers, the design provides
+robust privacy protection and data sovereignty, as all environmental information remains within the
+physical boundaries of the home.
+The communication backbone relies on the Mosquitto Broker hosted on the Raspberry Pi, which
+serves as a high-performance message hub. Once the ESP8266 establishes a connection, it adopts a
+Publish/Subscribe model; it packages the DHT11 temperature and humidity readings into a JSON-
+formatted payload and publishes it to a specific telemetry topic (e.g., tele/tasmota/SENSOR). A
+typical telemetry packet includes a nested structure containing real-time temperature and humidity
+
+
+                                                                                                       3
+                                                                                                      63
+Building a Local MQTT Hub with Home Assistant Integration
+
+
+
+values:
+ {
+    "Time": "2026-02-20T15:30:00",
+    "DHT11": {
+       "Temperature": 26.5,
+       "Humidity": 55.0
+    },
+    "TempUnit": "C"
+ }
+The Mosquitto Broker receives these packets and immediately broadcasts the data to the Home
+Assistant service, which acts as a subscriber. This architecture allows the Raspberry Pi to receive
+remote updates asynchronously, ensuring that the central system is always synchronized with the
+physical environment without the overhead of constant polling.
+尚需完成的任务 Work to do:
+Integrate a Zigbee device with the local MQTT broker.
+Implement and test a unique local automation scenario.
+
+存在问题 Problems:
+1. Edge Device Reconnection Latency:
+   The delay in a device becoming "Online" after a power cycle or reboot typically stems from
+   three sequential stages of the handshake process:
+    DHCP Negotiation: By default, the ESP8266 requests a dynamic IP address from the
+        router. This "DORA" (Discover, Offer, Request, Acknowledge) process can take several
+        seconds, especially if the router is handling multiple requests simultaneously.
+    Wi-Fi Frequency Scanning: If the device is not locked to a specific Access Point
+        (BSSID) or Channel, it must scan the $2.4GHz$ spectrum to find the strongest signal,
+        adding significant overhead to the boot sequence.
+    MQTT Socket Establishment: Once the network is ready, the Tasmota firmware must
+        initiate a TCP connection with the Mosquitto Broker. If the broker is momentarily
+        unavailable or the network is congested, the default "retry" timers in the firmware may
+        lead to exponential backoff, further delaying the connection.
+2. The "Silent Node" Problem:
+   During this reconnection window, the edge devices will enter a downtime state, and any
+   automation triggered by the Raspberry Pi (like turning on a heater) will fail to reach the
+   actuator. This may result in the status of the peripheral devices not matching the ideal state
+   preset by the Broker's automated program.
+
+拟采取的办法 Solutions:
+1. Implementation of Static IP Addresses
+By bypassing the DHCP handshake, the ESP8266 can claim its IP address immediately upon
+joining the Wi-Fi network. Assign a fixed IP via the Tasmota console using IPAddress1. This
+reduces the network ready-time by approximately 2–3 seconds.
+2. MQTT Retained Messages and LWT
+To ensure the system knows the "last known state" immediately upon the hub's recovery: Configure
+Last Will and Testament (LWT) messages. This ensures that the Raspberry Pi can immediately
+detect when a node is offline and take corrective action, rather than waiting for a timeout.
+论文结构 Structure of the final report: (Chapter headings and section sub headings)
+Chapter 1: Introduction
+    1.1 Project Overview and Motivation (Privacy-centric IoT)
+    1.2 Problem Statement (Cloud dependency vs. Local control)
+    1.3 Project Objectives and Functionalities
+    1.4 Summary of Achievements
+    1.5 Report Structure
+Chapter 2: Background and Literature Review
+
+                                                                                                       4
+                                                                                                      64
+Building a Local MQTT Hub with Home Assistant Integration
+
+
+
+   2.1 Internet of Things (IoT) Architecture and Protocols
+   2.2 Hardware Platforms
+   2.3 Software Ecosystems
+Chapter 3: System Design and Implementation
+   3.1 Overall System Architecture (Three-tier Model)
+   3.2 Hardware Integration and Wiring
+   3.3 Edge Device Configuration (ESP8266)
+   3.4 Communication Layer Implementation
+   3.5 Application Layer: Home Assistant Integration
+Chapter 4: Results, Testing, and Discussion
+   4.1 Functional Testing
+   4.2 Performance Analysis
+   4.3 Discussion of Technical Challenges
+Chapter 5: Conclusion and Further Work
+   5.1 Conclusion (Summary of findings and outcomes)
+   5.2 Reflection (Technical skills, ethical and privacy considerations)
+   5.3 Further Work (Data persistence with SSD, 3D-printed enclosure, and multi-node
+   scalability)
+
+
+
+
+                                                                                        5
+                                                                                       65
+Building a Local MQTT Hub with Home Assistant Integration
+
+
+
+                北京邮电大学 本科毕业设计（论文）教师指导记录表
+                                  Project Supervision Log
+学院                International   专业                Telecommunications Engineering with
+School            School          Programme         Management
+姓                                 名
+                  TAN                               Yue
+Family name                       First Name
+BUPT 学号                           QM 学号                               班级
+                  2022213058                        221165120                   2022215102
+BUPT number                       QM number                           Class
+论文题目
+Project Title     Building a Local MQTT Hub with Home Assistant Integration
+
+Please record supervision log using the format below:
+
+Date: dd-mm-yyyy
+Supervision type: face-to-face meeting/online meeting/email/messages/other (please specify)
+Summary:
+
+Date: 3-12-2025
+Supervision type: email
+Summary: discussed the project specification
+
+Date: 19-1-2026
+Supervision type: online meeting
+Summary: discussed the project early term progress report
+
+Date: 20-1-2026
+Supervision type: email
+Summary: gave feedback about the project eraly term progress report
+
+Date: 12-3-2026
+Supervision type: online meeting
+Summary: discussed the project mid term progress report and oral exam
+
+
+
+
+                                                                                               1
+                                                                                              66
+Building a Local MQTT Hub with Home Assistant Integration
+
+
+
+Additional appendices (as needed)
+
+
+
+
+                                                            67
+Building a Local MQTT Hub with Home Assistant Integration
+
+
+
+Risk and Environmental Impact Assessment
+
+Assessment Method
+
+This project involved the design and implementation of a local-first smart home hub based on a
+Raspberry Pi, Mosquitto MQTT, Home Assistant, an ESP8266 Wi-Fi node, and an ESP32-C6
+Zigbee node. Risk assessment was carried out in accordance with the BBC6521 handbook by
+assigning each event a likelihood score (L) and a consequence score (C), and then calculating
+the overall risk value as R = L × C. The resulting score was interpreted using the handbook
+categories: low risk (1–3), moderate risk (4–6), significant risk (8–12), and high risk (15–25).
+Separate assessments were carried out for risks that could affect project completion, cause harm
+to people or animals, cause environmental harm, or cause financial loss. Because this project
+used low-voltage embedded hardware and small-scale domestic automation, the most important
+risks were not catastrophic laboratory hazards, but implementation delays, unintended automa-
+tion behaviour, equipment failure, energy use, and component replacement costs.
+
+
+Risks Affecting Successful Completion of the Project
+
+The most important project-completion risks came from hardware dependence and the complex-
+ity of integrating multiple software and communication layers. The Raspberry Pi acted as the
+central hub, so failure of the platform, corruption of the SD card, or major service misconfigura-
+tion could disrupt the entire system. In addition, the project depended on successful interaction
+between MQTT, Zigbee, Home Assistant, local networking, and embedded firmware, which
+created a meaningful risk of delay during debugging and final integration.
+
+      Risk event                    L   C   R    Rating        Mitigation / contingency
+      Raspberry Pi failure, SD      3   4   12   Significant   Keep backup copies of code and
+      card corruption, or loss                                 configuration, export Home Assis-
+      of core configuration files                              tant settings regularly, and maintain
+      prevents full-system test-                               a recoverable SD card image where
+      ing                                                      possible.
+      Software integration or       4   3   12   Significant   Integrate the system incrementally,
+      configuration errors be-                                 test each subsystem separately, doc-
+      tween Mosquitto, Home                                    ument configuration changes, and
+      Assistant, Tasmota, and                                  use logs to isolate faults early.
+      Zigbee services delay
+      completion
+      Multi-protocol debugging      3   3   9    Significant   Freeze non-essential features, prior-
+      and reconnection issues                                  itize core functionality, and retain
+      consume more time than                                   a stable baseline configuration that
+      expected near the submis-                                can still be demonstrated and re-
+      sion deadline                                            ported.
+
+                                                                                                       68
+Building a Local MQTT Hub with Home Assistant Integration
+
+
+
+Risks of Harm to People and Animals
+
+No live animals were used in this project, so there was no animal-specific experimental risk.
+However, hardware and software malfunction could still affect people through incorrect device
+wiring, overheating, or unsafe automation behaviour. The electronics used in the project were
+primarily low-voltage development devices, so the risk of severe injury was lower than in a
+mains-voltage system. Even so, unintended switching behaviour or poor wiring practice could
+still cause harm or create unsafe operating conditions, especially if an automated action were
+triggered unexpectedly.
+
+      Risk event                     L   C   R   Rating        Mitigation / contingency
+      Incorrect wiring, short cir-   2   3   6   Moderate      Use only low-voltage power sup-
+      cuit, or overheating dur-                                plies, double-check wiring before
+      ing assembly and testing                                 powering the circuit, and avoid
+      causes minor injury or                                   leaving prototype hardware unat-
+      equipment hazard                                         tended during early testing.
+      Automation logic or de-        2   4   8   Significant   Test automations with safe loads
+      vice state errors cause a                                first, keep manual override avail-
+      connected appliance to ac-                               able, avoid unsupervised operation,
+      tivate unexpectedly                                      and use conservative trigger thresh-
+                                                               olds and fail-safe defaults.
+      Sensor or communication        2   3   6   Moderate      Present device state clearly in Home
+      failure produces mislead-                                Assistant, use retained messages
+      ing state information that                               and availability indicators, and ver-
+      leads to inappropriate user                              ify important automations manually
+      action                                                   during evaluation.
+
+
+
+Environmental Impact Assessment
+
+The direct environmental impact of this project was limited because it used small-scale embed-
+ded hardware rather than industrial equipment. The main environmental considerations were
+electricity consumption from continuously running devices, unnecessary appliance operation
+caused by automation errors, and the eventual disposal of electronic components such as mi-
+crocontrollers, sensors, and USB peripherals. These risks were moderate rather than severe,
+but they still require assessment because one of the motivations for the project was to create an
+efficient and privacy-preserving local smart home platform.
+
+
+
+
+                                                                                                       69
+Building a Local MQTT Hub with Home Assistant Integration
+
+
+      Risk event                    L   C   R   Rating      Mitigation / contingency
+      Continuous operation of       4   1   4   Moderate    Use low-power hardware, disable
+      the Raspberry Pi, wireless                            unnecessary services, and keep the
+      nodes, and supporting ser-                            platform limited to functions that
+      vices increases electricity                           are genuinely useful for local mon-
+      use                                                   itoring and automation.
+      Faulty automation leaves a    2   2   4   Moderate    Apply bounded automation rules,
+      connected device running                              monitor device state, and test recov-
+      longer than intended, in-                             ery behaviour after reconnection or
+      creasing energy consump-                              sensor failure.
+      tion
+      Replacement or disposal       2   2   4   Moderate    Reuse components where possible,
+      of failed components cre-                             purchase only necessary hardware,
+      ates electronic waste                                 and dispose of damaged electronics
+                                                            through appropriate recycling chan-
+                                                            nels.
+
+
+
+Financial Risk Assessment
+
+Financial risk in this project was relatively limited because the platform was built from low-
+cost, commercially available hardware. Nevertheless, there was still a realistic possibility of
+monetary loss through damaged components, replacement purchases, or accidental damage to
+attached devices. This is particularly relevant because the Raspberry Pi, Zigbee dongle, and
+microcontrollers were all essential to the completed demonstration system, so their loss could
+create both direct cost and indirect schedule pressure.
+
+      Risk event                    L   C   R   Rating      Mitigation / contingency
+      Failure or accidental dam-    2   2   4   Moderate    Handle hardware carefully, avoid
+      age of key hardware re-                               unnecessary rewiring, and keep
+      quires replacement pur-                               project files backed up so replace-
+      chases                                                ment hardware can be configured
+                                                            quickly.
+      Incorrect wiring or unsta-    2   3   6   Moderate    Test in stages, start with low-cost
+      ble automation damages                                peripherals, and avoid connecting
+      a connected peripheral or                             safety-critical or expensive loads
+      test device                                           during prototype evaluation.
+      Late component failure        2   3   6   Moderate    Complete integration early, pre-
+      causes urgent repurchase                              serve a working baseline system,
+      or delivery cost near the                             and avoid depending on a single
+      deadline                                              last-minute hardware configuration.
+
+
+
+
+                                                                                                    70
+Building a Local MQTT Hub with Home Assistant Integration
+
+
+
+Overall Evaluation
+
+The highest-risk items in this project were the threats to successful completion caused by central
+hub failure and by multi-platform software integration, both of which scored R = 12 and there-
+fore required urgent action. The most important safety-related risk was unintended automation
+behaviour, which scored R = 8 and also required prompt mitigation through supervised test-
+ing and conservative control logic. Environmental and financial risks were generally moderate
+because the project used low-cost, low-power hardware, but they still required sensible man-
+agement through careful component handling, controlled automation, and responsible disposal
+of electronics. Overall, the project remained feasible and ethically manageable provided that
+backups, staged testing, and fail-safe operational practices were maintained throughout imple-
+mentation and evaluation.
+
+
+
+
+                                                                                               71
+

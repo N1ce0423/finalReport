@@ -8,7 +8,8 @@ independently of external cloud services. The main motivation was to address com
 commercial smart home platforms, including Internet dependence, increased control latency, privacy
 risks, and limited interoperability between heterogeneous devices. To achieve this, a local-first
 architecture was developed using a Raspberry Pi as the central hub, the Mosquitto MQTT broker as
-the messaging backbone, and Home Assistant as the application and automation platform.
+the messaging backbone, and Home Assistant deployed as a Docker container on the Raspberry Pi's
+Linux system as the application and automation platform.
 
 The implemented system integrates both Wi-Fi and Zigbee communication paths within the same local
 ecosystem. On the Wi-Fi side, an ESP8266 running Tasmota was connected to a DHT11 temperature and
@@ -30,6 +31,10 @@ routing, multi-protocol device integration, entity-level monitoring in Home Assi
 latency evaluation, and automation that remained functional within the local network. Overall, the
 project implemented a resilient and extensible local smart home architecture based on MQTT,
 Zigbee, and Home Assistant.
+
+Using Home Assistant Container rather than Home Assistant OS also simplified deployment and
+maintenance: Home Assistant remained isolated and maintainable as an independent service while
+still integrating cleanly with Mosquitto on the same Raspberry Pi.
 
 }
 \vspace{0.5cm}

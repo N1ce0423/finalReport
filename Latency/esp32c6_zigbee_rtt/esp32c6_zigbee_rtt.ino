@@ -88,7 +88,7 @@ void setup() {
     Serial.println("Tip: Hold BOOT for ~3s to factory reset Zigbee.");
   }
 
-  zbLight.setManufacturerAndModel("LatencyLab", "ESP32C6_ZHA_RTT");
+  zbLight.setManufacturerAndModel("OnBroadLight", "ESP32C6_ZHA_On_Broad_Light");
   zbLight.onLightChange(onLightChange);
 
   Serial.println("Adding ZigbeeLight endpoint...");
