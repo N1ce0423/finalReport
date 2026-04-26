@@ -1,0 +1,58 @@
+blueprint:
+  name: Door opens after sunset turns on light
+  description: Turn on a light when a door or window sensor opens after sunset, then turn it off after the opening closes and the delay expires.
+  domain: automation
+  author: Codex
+  input:
+    opening_entity:
+      name: Door or window sensor
+      selector:
+        entity:
+          filter:
+            - domain: binary_sensor
+              device_class: door
+            - domain: binary_sensor
+              device_class: opening
+            - domain: binary_sensor
+              device_class: window
+    light_target:
+      name: Light
+      selector:
+        target:
+          entity:
+            domain: light
+    close_delay:
+      name: Delay after close
+      description: Time to wait before the light is turned off after the opening returns to closed.
+      default: 60
+      selector:
+        number:
+          min: 0
+          max: 3600
+          unit_of_measurement: seconds
+
+mode: restart
+max_exceeded: silent
+
+triggers:
+  - trigger: state
+    entity_id: !input opening_entity
+    from: "off"
+    to: "on"
+
+conditions:
+  - condition: state
+    entity_id: sun.sun
+    state: below_horizon
+
+actions:
+  - action: light.turn_on
+    target: !input light_target
+  - wait_for_trigger:
+      - trigger: state
+        entity_id: !input opening_entity
+        from: "on"
+        to: "off"
+  - delay: !input close_delay
+  - action: light.turn_off
+    target: !input light_target

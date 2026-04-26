@@ -1,0 +1,47 @@
+blueprint:
+  name: Opening sensor alert notification
+  description: Create a Home Assistant persistent notification when a door or window sensor is opened.
+  domain: automation
+  author: Codex
+  input:
+    opening_entity:
+      name: Door or window sensor
+      selector:
+        entity:
+          filter:
+            - domain: binary_sensor
+              device_class: door
+            - domain: binary_sensor
+              device_class: opening
+            - domain: binary_sensor
+              device_class: window
+    notification_title:
+      name: Notification title
+      default: 门磁报警通知
+      selector:
+        text:
+    notification_message:
+      name: Additional message
+      default: 请检查门窗状态。
+      selector:
+        text:
+
+variables:
+  opening_entity: !input opening_entity
+  notification_title: !input notification_title
+  notification_message: !input notification_message
+  opening_name: "{{ state_attr(opening_entity, 'friendly_name') or opening_entity }}"
+
+mode: single
+
+triggers:
+  - trigger: state
+    entity_id: !input opening_entity
+    from: "off"
+    to: "on"
+
+actions:
+  - action: persistent_notification.create
+    data:
+      title: "{{ notification_title }}"
+      message: "{{ opening_name }} 已被打开。{{ notification_message }}"

@@ -1,0 +1,53 @@
+blueprint:
+  name: Motion controls switch or relay
+  description: Turn on a switch when motion is detected, then turn it off after the motion clears and the delay expires.
+  domain: automation
+  author: Codex
+  input:
+    motion_entity:
+      name: Motion sensor
+      selector:
+        entity:
+          filter:
+            - domain: binary_sensor
+              device_class: occupancy
+            - domain: binary_sensor
+              device_class: motion
+            - domain: binary_sensor
+              device_class: presence
+    switch_target:
+      name: Switch or relay
+      selector:
+        target:
+          entity:
+            domain: switch
+    no_motion_wait:
+      name: Wait time
+      description: Time to leave the switch on after the last detected motion.
+      default: 120
+      selector:
+        number:
+          min: 0
+          max: 3600
+          unit_of_measurement: seconds
+
+mode: restart
+max_exceeded: silent
+
+triggers:
+  - trigger: state
+    entity_id: !input motion_entity
+    from: "off"
+    to: "on"
+
+actions:
+  - action: switch.turn_on
+    target: !input switch_target
+  - wait_for_trigger:
+      - trigger: state
+        entity_id: !input motion_entity
+        from: "on"
+        to: "off"
+  - delay: !input no_motion_wait
+  - action: switch.turn_off
+    target: !input switch_target

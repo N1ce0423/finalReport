@@ -1,9 +1,9 @@
 # Presentation Speech Script With Slide Mapping
 
 Project: **Building a Local MQTT Hub with Home Assistant Integration**  
-Suggested speaking time: **10-15 minutes**
+Suggested speaking time: **12-15 minutes**
 
-This script is written to match the PowerPoint file `Final_Project_Presentation.pptx`.
+This script is written to match the PowerPoint file `Final_Defense_Presentation.pptx`.
 
 ---
 
@@ -15,189 +15,270 @@ This script is written to match the PowerPoint file `Final_Project_Presentation.
 
 My project is titled **Building a Local MQTT Hub with Home Assistant Integration**.
 
-This project focuses on designing and implementing a **local-first smart home hub** that can operate independently of external cloud services. Instead of relying on vendor platforms or remote servers, the aim is to keep sensing, communication, monitoring, and automation inside the local network.
+This project focuses on designing and implementing a **local-first smart home hub** that can operate independently of external cloud services.
 
-In this presentation, I will give a clear overview of the project, including my aims, the progress made so far, the main findings and results, and my plan for completing the remaining work.
+In the updated defense version, I highlight **two major outcomes**. The first is a reproducible **latency benchmark** comparing MQTT and Zigbee in the deployed system. The second is a **device-aware automation recommendation layer** inside Home Assistant that suggests reusable automation patterns from the connected device mix.
 
----
-
-## Slide 2 - Motivation and Project Aims
-
-**PPT title:** `1. Motivation and Project Aims`
-
-**Script:**
-
-The motivation for this project comes from several weaknesses in many commercial smart home systems.
-
-First, many of them depend heavily on cloud services. This can increase control latency and reduce reliability when the internet connection is unstable or unavailable.
-
-Second, cloud-based processing raises privacy concerns, because domestic data such as temperature patterns, device usage, or occupancy-related behaviour may be processed outside the home network.
-
-Third, many smart home ecosystems are fragmented and vendor-specific, which makes it harder to integrate heterogeneous devices.
-
-Because of these issues, I wanted to explore whether it is possible to build a practical, low-cost, and privacy-oriented smart home platform using open-source software and commodity hardware.
-
-So the project had four main aims.
-
-The first aim was to build a **local-first system**, where the essential functions remain available even during internet outages.
-
-The second aim was to support **heterogeneous device integration**, especially both **MQTT over Wi-Fi** and **Zigbee**.
-
-The third aim was to enable **real-time monitoring and local automation** with low-latency communication.
-
-And the fourth aim was to ensure that the system remains **extensible, resilient, and privacy-aware**.
+So the presentation now covers both **system performance evidence** and **practical automation design support**.
 
 ---
 
-## Slide 3 - Overall System Architecture
+## Slide 2 - Why These Results Matter
 
-**PPT title:** `2. Overall System Architecture`
+**PPT title:** `Why These Results Matter`
 
 **Script:**
 
-This slide shows the overall architecture of the system.
+The overall goal of the project is to build a **local-first smart home platform** that avoids cloud dependence, improves privacy, and supports heterogeneous devices.
 
-At the center is the **Raspberry Pi**, which acts as the local hub. It hosts three key functions: the **Mosquitto MQTT broker**, **Home Assistant**, and access to the **Zigbee coordinator** through a Zigbee USB dongle.
+If I only show that devices connect and data appears in Home Assistant, the result is still mainly a functional demonstration.
 
-On the Wi-Fi side, I used an **ESP8266** running **Tasmota**. This node is connected to a **DHT11 temperature and humidity sensor** and an **SSD1306 OLED display**. It collects sensor data and publishes telemetry to the MQTT broker.
+The latency benchmark answers a stronger question: **how responsive are the two local communication paths in the deployed system, and what trade-offs do they show?**
 
-On the Zigbee side, I used an **ESP32-C6** configured as a **Zigbee end device**. This node transmits sensor data through the Zigbee network to the coordinator on the Raspberry Pi.
+The automation extension answers another practical question: **once devices are integrated, can the platform help users create automation more efficiently?**
 
-In the current prototype, these two boards mainly serve as **representative demo nodes**—one MQTT node and one Zigbee node—to validate end-to-end integration. Because the hub is built on standard protocols and Home Assistant, the same architecture can interoperate with **many other MQTT and Zigbee smart-home devices**, such as sensors, switches, plugs, and lights.
-
-At the application layer, **Home Assistant** receives data from both communication paths, converts them into entities, visualizes them through a dashboard, and uses them in local automation logic.
-
-So overall, the architecture combines **two communication paths** within **one local control platform**.
+So the updated project contributes both **quantitative system evidence** and **improved automation usability**.
 
 ---
 
-## Slide 4 - Progress and Implementation So Far
+## Slide 3 - System Under Test
 
-**PPT title:** `3. Progress and Implementation So Far`
+**PPT title:** `System Under Test`
 
 **Script:**
 
-In terms of progress, the project has moved from concept to a working integrated prototype.
+This slide shows the shared system platform.
 
-The first major stage was **infrastructure deployment**. I configured the Raspberry Pi as the host platform and deployed both Mosquitto and Home Assistant.
+The **Raspberry Pi** is the central hub. It hosts **Mosquitto**, **Home Assistant**, and access to the **Zigbee coordinator**.
 
-The second stage was **broker configuration and reliability support**. I enabled authentication, controlled topic access, retained messages, and Last Will and Testament messages to improve security and state awareness.
+On the MQTT side, I use an **ESP8266** running **Tasmota**.
 
-The third stage was the **Wi-Fi MQTT subsystem**. I flashed Tasmota onto the ESP8266, configured the DHT11 sensor and OLED display, connected the device to the local Wi-Fi network, and set it to publish telemetry to the MQTT broker.
+On the Zigbee side, I use an **ESP32-C6** configured as a Zigbee endpoint.
 
-The fourth stage was the **Zigbee integration**, which was one of the most important developments in the project. I added a Zigbee USB dongle to the Raspberry Pi as the coordinator and configured the ESP32-C6 as a Zigbee end device.
-
-The fifth stage was **application-layer integration** in Home Assistant. I mapped the MQTT and Zigbee data into entities and created a dashboard for local monitoring.
-
-Finally, I implemented **local automation logic**, so that sensor values can trigger actions locally through Home Assistant.
-
-So at this stage, the core system is already implemented and functional.
+This shared platform is important because both the benchmark and the automation recommendation function are built on the same entity model generated inside Home Assistant.
 
 ---
 
-## Slide 5 - Demonstration of the Integrated Platform
+## Slide 4 - New Result: Device-Aware Automation Advisor
 
-**PPT title:** `4. Demonstration of the Integrated Platform`
+**PPT title:** `New Result: Device-Aware Automation Advisor`
 
 **Script:**
 
-This slide shows the Home Assistant dashboard used in the final system.
+This slide presents the main new automation result.
 
-One important point here is that the dashboard presents data from both the MQTT-based Wi-Fi path and the Zigbee path in one local interface.
+The system now includes an **Automation Advisor** panel inside Home Assistant.
 
-This means the platform is not just receiving packets at a low level. Instead, it is converting the incoming telemetry into meaningful Home Assistant entities that can be monitored and used in automation.
+The panel detects available entity categories, such as:
+- motion sensors,
+- opening sensors,
+- temperature sensors,
+- humidity sensors,
+- lights,
+- switches,
+- fans,
+- climate entities,
+- and person entities.
 
-The dashboard therefore demonstrates successful end-to-end integration, from physical sensing, to local transmission, to entity creation, and finally to user-facing monitoring.
+When compatible combinations are found, the panel shows predefined suggestions and links them to reusable **Blueprints**.
 
-So this confirms that the project works as a usable **local smart home platform**, rather than just a collection of separate hardware experiments.
+Blueprint-backed examples include:
+- motion-activated lighting,
+- motion-triggered relay control,
+- opening-triggered night lighting,
+- opening-sensor alert notification,
+- temperature-threshold control,
+- humidity-threshold control,
+- combined temperature and humidity control,
+- and home or away mode.
+
+For more installation-specific cases, such as **Tasmota temperature and humidity with fan and OLED coordination**, or **window-open climate pause**, the platform provides recommendation cards instead of forcing a fully generic template.
+
+This is an important extension because it moves the system from **executing automation** to also **supporting automation authoring**.
 
 ---
 
-## Slide 6 - Main Findings and Results
+## Slide 5 - Benchmark Design Logic
 
-**PPT title:** `5. Main Findings and Results`
+**PPT title:** `Benchmark Design Logic`
 
 **Script:**
 
-There are four main findings that I would like to highlight.
+There are four key design ideas behind the benchmark.
 
-First, the **MQTT-based Wi-Fi path** was successfully verified. The ESP8266 was able to collect temperature and humidity data from the DHT11 sensor and publish it reliably to the Mosquitto broker.
+First, both paths are measured in the **same LAN** and share the **same Raspberry Pi hub**.
 
-Second, the **Zigbee path** was also successfully verified. The ESP32-C6 joined the Zigbee network correctly and delivered sensor data through the coordinator on the Raspberry Pi.
+Second, the runs are **repeatable**. I use scripts, numbered requests, fixed intervals, and CSV logging.
 
-Third, **Home Assistant entity integration** was successful. Data from both communication paths were normalized into the same entity model, which means the application layer could treat them as part of one unified smart home environment.
+Third, every request needs an **explicit acknowledgement event**, so each sample has a clear completion signal.
 
-Fourth, the project successfully demonstrated a **local automation loop**. The system did not only monitor sensor values, but also used them to trigger control logic locally.
+Fourth, I analyze the **distribution**, not only the average. This includes mean, median, P95, P99, max, and time-series behavior.
 
-These results are important because they show that a **privacy-oriented, cloud-independent smart home platform** is technically feasible using low-cost hardware and open-source software.
-
-Another important result is that **MQTT over Wi-Fi and Zigbee complemented each other well**. MQTT over Wi-Fi was very useful for flexible development and debugging, while Zigbee extended the system toward low-power sensing and more realistic smart home deployment.
+The benchmark should therefore be interpreted as a **system-level end-to-end evaluation** of the deployed stack.
 
 ---
 
-## Slide 7 - Challenges and Current Limitations
+## Slide 6 - Measurement Path 1: MQTT RTT
 
-**PPT title:** `6. Challenges and Current Limitations`
+**PPT title:** `Measurement Path 1: MQTT RTT`
 
 **Script:**
 
-Although the project achieved its main objectives, several challenges were also observed.
+For the MQTT side, the path is:
 
-The first challenge was **device reconnection delay** after reboot or power cycling, especially on the Wi-Fi side. Reconnection depends on Wi-Fi scanning, network negotiation, and MQTT socket re-establishment, so there can be a delay before the node becomes fully available again.
+**PC script -> Mosquitto -> ESP8266 -> Mosquitto -> PC**
 
-The second challenge was the **silent node or stale state problem**. During recovery, the platform may temporarily hold outdated assumptions about device state or availability.
+This path is clean to measure because the MQTT node supports a **ping and pong style request-response pattern** through MQTT topics.
 
-The third limitation is that the current evaluation is mainly **functional rather than deeply quantitative**. In other words, the system clearly works, but I have not yet completed a more formal measurement of latency, reconnection time, or long-term delivery reliability.
+The script records request id, send time, RTT in milliseconds, and success status.
 
-The fourth limitation is that the current prototype is still relatively **small in scale**, with a limited number of nodes.
-
-In other words, the current demonstration uses one representative MQTT node and one representative Zigbee node. Scaling to more commercial devices is mainly an engineering and evaluation task, rather than a redesign of the core architecture.
-
-To mitigate some of these issues, I introduced **static IP assignment**, **MQTT retained messages**, and **Last Will and Testament messages**. These helped improve state recovery and device availability awareness.
-
-So overall, the project is functional and convincing as a prototype, but reliability and recovery behaviour remain important refinement areas.
+So the MQTT path gives a straightforward end-to-end RTT measurement inside the LAN.
 
 ---
 
-## Slide 8 - Plan for Completing the Remaining Work
+## Slide 7 - Measurement Path 2: Zigbee via Home Assistant
 
-**PPT title:** `7. Plan for Completing the Remaining Work`
+**PPT title:** `Measurement Path 2: Zigbee via Home Assistant`
 
 **Script:**
 
-The remaining work is not about building the system from scratch anymore, because the core architecture is already in place.
+For the Zigbee side, the path is:
 
-Instead, the next stage is about strengthening the project in several ways.
+**PC script -> Home Assistant REST API -> ZHA -> Zigbee device -> Home Assistant state update -> PC**
 
-First, I plan to add **more quantitative evaluation**, including measurements of end-to-end latency, reconnection time, delivery reliability, and automation consistency.
+The main Zigbee sensor path does not naturally provide an immediate reply for repeated RTT probing.
 
-Second, I plan to extend the system to **more devices and more rooms** in order to test scalability more thoroughly.
+I first tried a sensor-style refresh method, but it produced only timeouts.
 
-Third, I plan to improve **security hardening**, for example through tighter access control and more formalized device provisioning procedures.
+So I used a **dedicated ZHA on/off endpoint**, because it provides a forced and observable acknowledgement event.
 
-Fourth, I plan to improve **reliability**, especially fault recovery and state synchronization during reconnection.
-
-And finally, I plan to develop **richer automation logic**, moving beyond simple threshold-based rules toward multi-condition and context-aware automation.
-
-So the remaining work mainly focuses on improving evidence, robustness, and scalability.
+This means the Zigbee baseline measures the **real HA/ZHA control chain**, not just the radio hop in isolation.
 
 ---
 
-## Slide 9 - Conclusion
+## Slide 8 - Fairness, Scope, and Caveats
 
-**PPT title:** `8. Conclusion`
+**PPT title:** `Fairness, Scope, and Caveats`
 
 **Script:**
 
-To conclude, this project successfully designed and implemented a **local smart home hub** based on **Raspberry Pi, Mosquitto, Home Assistant, MQTT over Wi-Fi, and Zigbee**.
+This slide explains how the comparison should be interpreted fairly.
 
-It achieved the main aims of the project by delivering local sensing, local message routing, dashboard visualization, and local automation in one integrated platform.
+Both sides share the same LAN, the same Raspberry Pi hub, and the same scripted repeated-test workflow.
 
-It also demonstrated that **multi-protocol integration** is feasible with low-cost open-source components, and that a local-first architecture can provide a practical alternative to cloud-dependent smart home systems.
+But the acknowledgement events are different:
+- MQTT uses a **pong response topic**,
+- Zigbee uses the **target state becoming visible in Home Assistant**.
 
-At the same time, the project also highlighted important challenges, especially in reconnection behaviour, state consistency, and long-term robustness.
+So the benchmark is fair for discussing **real smart-home control responsiveness**.
 
-Overall, I believe this project makes a meaningful contribution both as a working implementation and as a feasibility study of a privacy-oriented local smart home architecture.
+However, I should not overclaim it as a pure radio microbenchmark, because the Zigbee result includes **REST, Home Assistant, ZHA, and state propagation overhead**.
+
+---
+
+## Slide 9 - Results Overview: Statistics
+
+**PPT title:** `Results Overview: Statistics`
+
+**Script:**
+
+Both paths completed **300 trials** with **0% loss**.
+
+For MQTT RTT:
+- mean is **94.5 ms**,
+- median is **76.2 ms**,
+- P95 is **165.0 ms**,
+- P99 is **1083.7 ms**.
+
+For Zigbee ZHA on and off:
+- mean is **140.1 ms**,
+- median is **54.1 ms**,
+- P95 is **139.2 ms**,
+- P99 is **2596.8 ms**.
+
+The key point is that Zigbee is competitive in the typical case, but MQTT is much stronger in the tail.
+
+---
+
+## Slide 10 - CDF View: Typical Response vs Tail
+
+**PPT title:** `CDF View: Typical Response vs Tail`
+
+**Script:**
+
+The CDF makes this easier to interpret.
+
+Both curves rise steeply below **200 milliseconds**, which means both paths are usually responsive.
+
+But at the tail, the separation becomes clear:
+- MQTT completes earlier,
+- while Zigbee stretches to the right because of a few multi-second outliers.
+
+So median alone is not enough. In smart homes, **tail behavior matters** because users notice occasional slow responses strongly.
+
+---
+
+## Slide 11 - Time-Series View: Where the Outliers Appear
+
+**PPT title:** `Time-Series View: Where the Outliers Appear`
+
+**Script:**
+
+The time-series plots show the same story in another way.
+
+For MQTT, most samples remain low, with only a few isolated spikes.
+
+For Zigbee, there are several much larger excursions approaching **3 seconds**.
+
+In the baseline dataset:
+- **9 out of 300** Zigbee trials exceeded **2 seconds**,
+- MQTT had **4 out of 300** above **1 second**,
+- and **none** above **2 seconds**.
+
+So Zigbee is not usually slow, but it is more vulnerable to occasional severe delay events in this deployed control chain.
+
+---
+
+## Slide 12 - Result Analysis: What the Logs Suggest
+
+**PPT title:** `Result Analysis: What the Logs Suggest`
+
+**Script:**
+
+There are three key readings here.
+
+First, MQTT is **not simply faster everywhere**. Its main advantage is **tail stability**.
+
+Second, Zigbee median latency is **54.1 milliseconds**, which means the typical case is actually competitive.
+
+Third, the detailed Zigbee logs suggest that much of the variance is introduced in the **Home Assistant and ZHA service chain**, not only in the final state polling step.
+
+So the benchmark explains the **behaviour of the deployed stack**, not just the wireless protocol.
+
+---
+
+## Slide 13 - Conclusion & Q&A
+
+**PPT title:** `Conclusion & Q&A`
+
+**Script:**
+
+To conclude, the updated project now has two strong outcomes.
+
+First, the latency benchmark moves the project beyond a working demo by providing **reproducible quantitative evidence**.
+
+Second, the platform now also supports **device-aware automation recommendation and reusable blueprints** inside Home Assistant.
+
+So the project now demonstrates:
+- local sensing,
+- local communication,
+- local automation execution,
+- evidence-based latency evaluation,
+- and guided automation design on the same integrated platform.
+
+I would also state the limitations clearly.
+
+The latency comparison is still an **end-to-end benchmark on a small deployed system**, and some automation suggestions remain **installation-specific recommendation cards** rather than fully generic blueprints.
 
 Thank you very much for listening. I would be happy to answer any questions.
 
@@ -207,12 +288,16 @@ Thank you very much for listening. I would be happy to answer any questions.
 
 | PPT Slide | Slide Title | Script Section |
 |---|---|---|
-| 1 | Title | Introduction and presentation overview |
-| 2 | Motivation and Project Aims | Motivation, problem statement, and project aims |
-| 3 | Overall System Architecture | System components and architecture explanation |
-| 4 | Progress and Implementation So Far | Work completed and implementation progress |
-| 5 | Demonstration of the Integrated Platform | Dashboard and integrated platform demonstration |
-| 6 | Main Findings and Results | Main results and significance |
-| 7 | Challenges and Current Limitations | Limitations, challenges, and mitigation |
-| 8 | Plan for Completing the Remaining Work | Next steps and future completion plan |
-| 9 | Conclusion | Final summary and closing |
+| 1 | Title | Project introduction and presentation scope |
+| 2 | Why These Results Matter | Motivation and significance of the updated results |
+| 3 | System Under Test | Shared platform and integrated architecture |
+| 4 | New Result: Device-Aware Automation Advisor | New automation recommendation contribution |
+| 5 | Benchmark Design Logic | Benchmark methodology |
+| 6 | Measurement Path 1: MQTT RTT | MQTT measurement path |
+| 7 | Measurement Path 2: Zigbee via Home Assistant | Zigbee measurement path |
+| 8 | Fairness, Scope, and Caveats | Fair interpretation of the comparison |
+| 9 | Results Overview: Statistics | Summary metrics |
+| 10 | CDF View: Typical Response vs Tail | Distribution interpretation |
+| 11 | Time-Series View: Where the Outliers Appear | Outlier analysis |
+| 12 | Result Analysis: What the Logs Suggest | Explanation of variance |
+| 13 | Conclusion & Q&A | Final summary and closing |

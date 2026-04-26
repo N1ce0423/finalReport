@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="520" viewBox="0 0 960 520">
+<style>
+  .title { font: 600 18px 'Segoe UI', Arial, sans-serif; fill: #111827; }
+  .subtitle { font: 400 12px 'Segoe UI', Arial, sans-serif; fill: #374151; }
+  .axis { stroke: #111827; stroke-width: 1; }
+  .grid { stroke: #E5E7EB; stroke-width: 1; }
+  .tick { font: 400 11px 'Segoe UI', Arial, sans-serif; fill: #374151; }
+  .label { font: 600 12px 'Segoe UI', Arial, sans-serif; fill: #111827; }
+  .note { font: 400 11px 'Segoe UI', Arial, sans-serif; fill: #6B7280; }
+</style>
+<rect x="0" y="0" width="100%" height="100%" fill="#FFFFFF" />
+<text x="480.00" y="28.00" class="title" text-anchor="middle">zha_onoff_baseline - RTT Histogram</text>
+<text x="480.00" y="48.00" class="subtitle" text-anchor="middle">ok=300 timeout=0 loss=0.0% | min=41.1 ms median=54.1 ms max=3052 ms</text>
+<line x1="58.13" y1="62.00" x2="58.13" y2="450.00" class="grid" />
+<text x="58.13" y="468.00" class="tick" text-anchor="middle">0</text>
+<line x1="202.62" y1="62.00" x2="202.62" y2="450.00" class="grid" />
+<text x="202.62" y="468.00" class="tick" text-anchor="middle">500</text>
+<line x1="347.11" y1="62.00" x2="347.11" y2="450.00" class="grid" />
+<text x="347.11" y="468.00" class="tick" text-anchor="middle">1000</text>
+<line x1="491.60" y1="62.00" x2="491.60" y2="450.00" class="grid" />
+<text x="491.60" y="468.00" class="tick" text-anchor="middle">1500</text>
+<line x1="636.09" y1="62.00" x2="636.09" y2="450.00" class="grid" />
+<text x="636.09" y="468.00" class="tick" text-anchor="middle">2000</text>
+<line x1="780.58" y1="62.00" x2="780.58" y2="450.00" class="grid" />
+<text x="780.58" y="468.00" class="tick" text-anchor="middle">2500</text>
+<line x1="925.07" y1="62.00" x2="925.07" y2="450.00" class="grid" />
+<text x="925.07" y="468.00" class="tick" text-anchor="middle">3000</text>
+<line x1="70.00" y1="450.00" x2="940.00" y2="450.00" class="grid" />
+<text x="62.00" y="454.00" class="tick" text-anchor="end">0</text>
+<line x1="70.00" y1="382.40" x2="940.00" y2="382.40" class="grid" />
+<text x="62.00" y="386.40" class="tick" text-anchor="end">50</text>
+<line x1="70.00" y1="314.81" x2="940.00" y2="314.81" class="grid" />
+<text x="62.00" y="318.81" class="tick" text-anchor="end">100</text>
+<line x1="70.00" y1="247.21" x2="940.00" y2="247.21" class="grid" />
+<text x="62.00" y="251.21" class="tick" text-anchor="end">150</text>
+<line x1="70.00" y1="179.62" x2="940.00" y2="179.62" class="grid" />
+<text x="62.00" y="183.62" class="tick" text-anchor="end">200</text>
+<line x1="70.00" y1="112.02" x2="940.00" y2="112.02" class="grid" />
+<text x="62.00" y="116.02" class="tick" text-anchor="end">250</text>
+<line x1="70.00" y1="62.00" x2="70.00" y2="450.00" class="axis" />
+<line x1="70.00" y1="450.00" x2="940.00" y2="450.00" class="axis" />
+<text x="505.00" y="492.00" class="label" text-anchor="middle">RTT (ms)</text>
+<text x="14.00" y="256.00" class="label" text-anchor="middle">Count</text>
+<rect x="70.50" y="62.00" width="50.18" height="388.00" fill="#93C5FD" stroke="#60A5FA" />
+<rect x="121.68" y="444.59" width="50.18" height="5.41" fill="#93C5FD" stroke="#60A5FA" />
+<rect x="172.85" y="450.00" width="50.18" height="0.00" fill="#93C5FD" stroke="#60A5FA" />
+<rect x="224.03" y="450.00" width="50.18" height="0.00" fill="#93C5FD" stroke="#60A5FA" />
+<rect x="275.21" y="450.00" width="50.18" height="0.00" fill="#93C5FD" stroke="#60A5FA" />
+<rect x="326.38" y="450.00" width="50.18" height="0.00" fill="#93C5FD" stroke="#60A5FA" />
+<rect x="377.56" y="450.00" width="50.18" height="0.00" fill="#93C5FD" stroke="#60A5FA" />
+<rect x="428.74" y="450.00" width="50.18" height="0.00" fill="#93C5FD" stroke="#60A5FA" />
+<rect x="479.91" y="450.00" width="50.18" height="0.00" fill="#93C5FD" stroke="#60A5FA" />
+<rect x="531.09" y="450.00" width="50.18" height="0.00" fill="#93C5FD" stroke="#60A5FA" />
+<rect x="582.26" y="450.00" width="50.18" height="0.00" fill="#93C5FD" stroke="#60A5FA" />
+<rect x="633.44" y="450.00" width="50.18" height="0.00" fill="#93C5FD" stroke="#60A5FA" />
+<rect x="684.62" y="450.00" width="50.18" height="0.00" fill="#93C5FD" stroke="#60A5FA" />
+<rect x="735.79" y="448.65" width="50.18" height="1.35" fill="#93C5FD" stroke="#60A5FA" />
+<rect x="786.97" y="440.54" width="50.18" height="9.46" fill="#93C5FD" stroke="#60A5FA" />
+<rect x="838.15" y="450.00" width="50.18" height="0.00" fill="#93C5FD" stroke="#60A5FA" />
+<rect x="889.32" y="448.65" width="50.18" height="1.35" fill="#93C5FD" stroke="#60A5FA" />
+<line x1="73.77" y1="62.00" x2="73.77" y2="450.00" stroke="#1D4ED8" stroke-width="2.0" />
+<text x="77.77" y="76.00" class="tick" text-anchor="start">p50=54.1</text>
+<line x1="98.35" y1="62.00" x2="98.35" y2="450.00" stroke="#7C3AED" stroke-width="2.0" />
+<text x="102.35" y="76.00" class="tick" text-anchor="start">p95=139.2</text>
+<line x1="808.54" y1="62.00" x2="808.54" y2="450.00" stroke="#DC2626" stroke-width="2.0" />
+<text x="812.54" y="76.00" class="tick" text-anchor="start">p99=2596.8</text>
+<text x="70.00" y="512.00" class="note" text-anchor="start">Bins=17 (sqrt rule).</text>
+</svg>

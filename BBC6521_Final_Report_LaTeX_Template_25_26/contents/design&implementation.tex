@@ -454,6 +454,71 @@ This implementation method is important because it does not directly depend on w
 underlying sensor value originated from MQTT over Wi-Fi or from Zigbee. As long as the value is
 available as an entity in Home Assistant, it can participate in the same rule framework.
 
+\subsubsection{Recommendation Interface and Blueprint Library}
+Beyond executing individual rules, the final implementation introduced an automation recommendation
+layer inside Home Assistant to support automation authoring. A custom panel named
+\textit{Automation Advisor} inspected the currently available entity categories, including lights,
+switches, fans, climate entities, motion sensors, opening sensors, temperature sensors, humidity
+sensors, and person entities. When compatible combinations were present, the panel surfaced
+predefined automation suggestions together with reusable Home Assistant blueprints. This extended
+the automation subsystem from rule execution alone to guided rule selection based on the installed
+device mix.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.86\textwidth]{figures/recommendation_dashboard.png}
+	\caption{Home Assistant dashboard used for automation recommendation.}
+\end{figure}
+
+Importantly, this mechanism did not replace or modify the core Home Assistant automation editor.
+Instead, it operated as a companion interface and blueprint library within the same local platform.
+The recommendation logic was deliberately rule-based rather than opaque so that each suggestion
+could be traced to a visible combination of detected entity types. For example, motion sensors
+paired with lights produced occupancy-lighting recommendations, while temperature or humidity
+sensors paired with controllable fans or switches produced environmental-regulation
+recommendations. Person entities enabled a home/away mode suggestion, and opening sensors enabled
+either night-light or alert-notification suggestions.
+
+Table~\ref{tab:automation_recommendations} summarizes the main recommendation patterns implemented
+in the final system.
+
+\begin{table}[H]
+    \centering
+    \footnotesize
+    \setlength{\tabcolsep}{4pt}
+    \renewcommand{\arraystretch}{1.2}
+    \begin{tabular}{|>{\raggedright\arraybackslash}p{3.3cm}|>{\raggedright\arraybackslash}p{6.0cm}|>{\centering\arraybackslash}p{3.1cm}|}
+        \hline
+        \textbf{Detected entity combination} & \textbf{Recommended automation} & \textbf{Delivery form} \\
+        \hline
+        Motion sensor + light & Occupancy-based automatic lighting with delayed switch-off. & Blueprint \\
+        \hline
+        Motion sensor + switch & Occupancy-based control of a relay, plug, or switched load. & Blueprint \\
+        \hline
+        Opening sensor + light & Night-time opening-triggered lighting with delayed switch-off. & Blueprint \\
+        \hline
+        Opening sensor & Alert notification when a door or window is opened. & Blueprint \\
+        \hline
+        Temperature sensor + fan/switch & Threshold-based environmental cooling or ventilation control. & Blueprint \\
+        \hline
+        Humidity sensor + fan/switch & Threshold-based humidity extraction or dehumidification control. & Blueprint \\
+        \hline
+        Temperature sensor + humidity sensor + fan/switch & Combined environmental control when either variable exceeds its configured threshold. & Blueprint \\
+        \hline
+        Person entity + selected devices & Home/away mode for turning selected devices off on departure and back on upon return. & Blueprint \\
+        \hline
+    \end{tabular}
+    \caption{Representative device-aware automation recommendations implemented in Home Assistant.}
+    \label{tab:automation_recommendations}
+\end{table}
+
+More deployment-specific patterns were also supported at the recommendation level. These included
+automatic climate pause when windows were opened and Tasmota-oriented temperature/humidity plus
+fan/OLED coordination. Such cases were intentionally kept as recommendation cards rather than
+forced into fully generic blueprints, because they may depend on installation-specific MQTT topics,
+display commands, or device semantics. This separation allowed the recommendation layer to remain
+useful while avoiding over-generalized templates that would be difficult to reuse reliably.
+
 \subsubsection{Role of Automation in the Overall System}
 Because the entire chain of sensing, message transport, state evaluation, and actuation remained
 within the local network, the system avoided the uncertainty and added latency associated with

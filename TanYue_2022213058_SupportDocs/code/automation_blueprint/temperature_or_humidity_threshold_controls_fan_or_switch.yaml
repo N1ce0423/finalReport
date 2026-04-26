@@ -1,0 +1,116 @@
+blueprint:
+  name: Temperature or humidity threshold controls fan or switch
+  description: Turn on a fan or switch when either temperature or humidity rises above the configured thresholds, then turn it off after both return below their lower thresholds.
+  domain: automation
+  author: Codex
+  input:
+    temperature_entity:
+      name: Temperature sensor
+      selector:
+        entity:
+          filter:
+            - domain: sensor
+              device_class: temperature
+    humidity_entity:
+      name: Humidity sensor
+      selector:
+        entity:
+          filter:
+            - domain: sensor
+              device_class: humidity
+    controlled_entity:
+      name: Fan or switch
+      selector:
+        entity:
+          filter:
+            - domain: fan
+            - domain: switch
+    upper_temperature_threshold:
+      name: Turn on above temperature
+      default: 28
+      selector:
+        number:
+          min: -20
+          max: 80
+          step: 0.5
+          mode: box
+          unit_of_measurement: °C
+    lower_temperature_threshold:
+      name: Turn off below temperature
+      default: 26
+      selector:
+        number:
+          min: -20
+          max: 80
+          step: 0.5
+          mode: box
+          unit_of_measurement: °C
+    upper_humidity_threshold:
+      name: Turn on above humidity
+      default: 70
+      selector:
+        number:
+          min: 0
+          max: 100
+          step: 1
+          mode: box
+          unit_of_measurement: "%"
+    lower_humidity_threshold:
+      name: Turn off below humidity
+      default: 60
+      selector:
+        number:
+          min: 0
+          max: 100
+          step: 1
+          mode: box
+          unit_of_measurement: "%"
+
+variables:
+  temperature_entity: !input temperature_entity
+  humidity_entity: !input humidity_entity
+  lower_temperature_threshold: !input lower_temperature_threshold
+  lower_humidity_threshold: !input lower_humidity_threshold
+
+mode: single
+
+triggers:
+  - trigger: numeric_state
+    entity_id: !input temperature_entity
+    above: !input upper_temperature_threshold
+    id: activate_target
+  - trigger: numeric_state
+    entity_id: !input humidity_entity
+    above: !input upper_humidity_threshold
+    id: activate_target
+  - trigger: numeric_state
+    entity_id: !input temperature_entity
+    below: !input lower_temperature_threshold
+    id: evaluate_turn_off
+  - trigger: numeric_state
+    entity_id: !input humidity_entity
+    below: !input lower_humidity_threshold
+    id: evaluate_turn_off
+
+actions:
+  - choose:
+      - conditions:
+          - condition: trigger
+            id: activate_target
+        sequence:
+          - action: homeassistant.turn_on
+            target:
+              entity_id: !input controlled_entity
+      - conditions:
+          - condition: trigger
+            id: evaluate_turn_off
+          - condition: template
+            value_template: >-
+              {{
+                states(temperature_entity) | float(999) < (lower_temperature_threshold | float)
+                and states(humidity_entity) | float(999) < (lower_humidity_threshold | float)
+              }}
+        sequence:
+          - action: homeassistant.turn_off
+            target:
+              entity_id: !input controlled_entity

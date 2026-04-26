@@ -1,0 +1,69 @@
+blueprint:
+  name: Temperature threshold controls fan or switch
+  description: Turn on a selected fan or switch when temperature rises above a threshold and turn it off when temperature falls below a lower threshold.
+  domain: automation
+  author: Codex
+  input:
+    temperature_entity:
+      name: Temperature sensor
+      selector:
+        entity:
+          filter:
+            - domain: sensor
+              device_class: temperature
+    controlled_entity:
+      name: Fan or switch
+      selector:
+        entity:
+          filter:
+            - domain: fan
+            - domain: switch
+    upper_threshold:
+      name: Turn on above
+      default: 28
+      selector:
+        number:
+          min: -20
+          max: 80
+          step: 0.5
+          mode: box
+          unit_of_measurement: °C
+    lower_threshold:
+      name: Turn off below
+      default: 26
+      selector:
+        number:
+          min: -20
+          max: 80
+          step: 0.5
+          mode: box
+          unit_of_measurement: °C
+
+mode: single
+
+triggers:
+  - trigger: numeric_state
+    entity_id: !input temperature_entity
+    above: !input upper_threshold
+    id: turn_on_target
+  - trigger: numeric_state
+    entity_id: !input temperature_entity
+    below: !input lower_threshold
+    id: turn_off_target
+
+actions:
+  - choose:
+      - conditions:
+          - condition: trigger
+            id: turn_on_target
+        sequence:
+          - action: homeassistant.turn_on
+            target:
+              entity_id: !input controlled_entity
+      - conditions:
+          - condition: trigger
+            id: turn_off_target
+        sequence:
+          - action: homeassistant.turn_off
+            target:
+              entity_id: !input controlled_entity

@@ -431,7 +431,7 @@ def main() -> int:
     prs.slide_width = SLIDE_W
     prs.slide_height = SLIDE_H
     blank = prs.slide_layouts[6]
-    total = 12
+    total = 13
 
     # Slide 1
     s1 = prs.slides.add_slide(blank)
@@ -443,7 +443,7 @@ def main() -> int:
         Inches(2.0),
         Inches(11.8),
         Inches(1.5),
-        ["Local-First Smart Home Hub", "Latency Benchmark of MQTT and Zigbee"],
+        ["Local-First Smart Home Hub", "Latency Benchmark and Guided Automation"],
         font_size=40,
         bold=True,
         color=COLOR_TITLE,
@@ -476,7 +476,7 @@ def main() -> int:
 
     # Slide 2
     s2 = prs.slides.add_slide(blank)
-    add_title(s2, "Why the Latency Benchmark Matters")
+    add_title(s2, "Why These Results Matter")
     add_textbox(
         s2,
         Inches(0.95),
@@ -485,8 +485,8 @@ def main() -> int:
         Inches(1.5),
         [
             "The project is a local smart home hub,",
-            "but the strongest evidence is not just that it works.",
-            "It is that the two local paths can be measured and compared.",
+            "and the strongest evidence is now twofold:",
+            "measured latency plus guided automation design inside Home Assistant.",
         ],
         font_size=19,
         bold=True,
@@ -514,10 +514,10 @@ def main() -> int:
         Inches(1.65),
         Inches(3.9),
         Inches(2.15),
-        "Why this is the highlight",
+        "Why this matters",
         [
-            "A functional demo alone does not show responsiveness or trade-offs",
-            "The benchmark turns the project into an evidence-based study",
+            "The benchmark shows responsiveness and trade-offs with evidence",
+            "The automation extension turns entity integration into reusable design support",
         ],
         accent=COLOR_ACCENT,
         title_font_size=18,
@@ -532,7 +532,7 @@ def main() -> int:
         "What it lets me argue",
         [
             "Compare typical delay and tail behavior",
-            "Explain why a hybrid design makes sense in practice",
+            "Explain why a hybrid design and blueprint-based automation make sense in practice",
         ],
         accent=COLOR_TITLE,
         title_font_size=18,
@@ -565,9 +565,89 @@ def main() -> int:
 
     # Slide 4
     s4 = prs.slides.add_slide(blank)
-    add_title(s4, "Benchmark Design Logic")
+    add_title(s4, "New Result: Device-Aware Automation Advisor")
+    add_textbox(
+        s4,
+        Inches(0.9),
+        Inches(1.45),
+        Inches(11.9),
+        Inches(0.9),
+        [
+            "The platform now supports not only local rule execution,",
+            "but also guided automation authoring based on the detected device mix.",
+        ],
+        font_size=21,
+        bold=True,
+        color=COLOR_TITLE,
+        line_spacing=1.05,
+    )
     add_card(
         s4,
+        Inches(0.9),
+        Inches(2.35),
+        Inches(3.7),
+        Inches(2.0),
+        "What was added",
+        [
+            "Automation Advisor custom panel inside Home Assistant",
+            "Reusable blueprint library for common smart-home scenarios",
+        ],
+        accent=COLOR_TITLE,
+        title_font_size=18,
+        body_font_size=15,
+    )
+    add_card(
+        s4,
+        Inches(4.95),
+        Inches(2.35),
+        Inches(3.7),
+        Inches(2.0),
+        "How matching works",
+        [
+            "Entity types such as motion, opening, temperature, humidity, person, fan, switch, and light are detected",
+            "Predefined rules then surface compatible automation suggestions",
+        ],
+        accent=COLOR_ACCENT,
+        title_font_size=18,
+        body_font_size=15,
+    )
+    add_card(
+        s4,
+        Inches(9.0),
+        Inches(2.35),
+        Inches(3.8),
+        Inches(2.0),
+        "Why it matters",
+        [
+            "Extends the system from one-off rule execution to guided automation design",
+            "Makes the platform easier to scale to more devices and rooms",
+        ],
+        accent=COLOR_TITLE,
+        title_font_size=18,
+        body_font_size=15,
+    )
+    add_simple_table(
+        s4,
+        Inches(0.9),
+        Inches(4.7),
+        Inches(11.9),
+        Inches(1.75),
+        ["Implemented result", "Examples"],
+        [
+            ["Blueprint-backed suggestions", "motion + light; motion + switch; opening + light; opening alert; temperature control; humidity control; combined temp/humidity; home/away mode"],
+            ["Recommendation-only cards", "window-open climate pause; Tasmota temperature/humidity with fan and OLED coordination"],
+        ],
+        col_widths=[Inches(3.1), Inches(8.8)],
+        header_font_size=15,
+        body_font_size=13,
+    )
+    add_slide_number(s4, 4, total)
+
+    # Slide 5
+    s5 = prs.slides.add_slide(blank)
+    add_title(s5, "Benchmark Design Logic")
+    add_card(
+        s5,
         Inches(0.9),
         Inches(1.6),
         Inches(5.8),
@@ -582,7 +662,7 @@ def main() -> int:
         body_font_size=15,
     )
     add_card(
-        s4,
+        s5,
         Inches(7.0),
         Inches(1.6),
         Inches(5.8),
@@ -597,7 +677,7 @@ def main() -> int:
         body_font_size=15,
     )
     add_card(
-        s4,
+        s5,
         Inches(0.9),
         Inches(3.65),
         Inches(5.8),
@@ -612,7 +692,7 @@ def main() -> int:
         body_font_size=15,
     )
     add_card(
-        s4,
+        s5,
         Inches(7.0),
         Inches(3.65),
         Inches(5.8),
@@ -627,7 +707,7 @@ def main() -> int:
         body_font_size=15,
     )
     add_card(
-        s4,
+        s5,
         Inches(0.9),
         Inches(5.85),
         Inches(11.9),
@@ -641,13 +721,13 @@ def main() -> int:
         body_font_size=15,
         body_line_spacing=1.0,
     )
-    add_slide_number(s4, 4, total)
+    add_slide_number(s5, 5, total)
 
-    # Slide 5
-    s5 = prs.slides.add_slide(blank)
-    add_title(s5, "Measurement Path 1: MQTT RTT")
+    # Slide 6
+    s6 = prs.slides.add_slide(blank)
+    add_title(s6, "Measurement Path 1: MQTT RTT")
     add_flow_row(
-        s5,
+        s6,
         ["PC script", "Mosquitto", "ESP8266\n(Tasmota)", "Mosquitto", "PC script"],
         left=Inches(0.9),
         top=Inches(2.05),
@@ -658,7 +738,7 @@ def main() -> int:
         font_size=16,
     )
     add_card(
-        s5,
+        s6,
         Inches(0.9),
         Inches(4.0),
         Inches(5.85),
@@ -673,7 +753,7 @@ def main() -> int:
         body_font_size=15,
     )
     add_card(
-        s5,
+        s6,
         Inches(6.95),
         Inches(4.0),
         Inches(5.85),
@@ -687,13 +767,13 @@ def main() -> int:
         title_font_size=18,
         body_font_size=15,
     )
-    add_slide_number(s5, 5, total)
+    add_slide_number(s6, 6, total)
 
-    # Slide 6
-    s6 = prs.slides.add_slide(blank)
-    add_title(s6, "Measurement Path 2: Zigbee via Home Assistant")
+    # Slide 7
+    s7 = prs.slides.add_slide(blank)
+    add_title(s7, "Measurement Path 2: Zigbee via Home Assistant")
     add_flow_row(
-        s6,
+        s7,
         ["PC script", "HA REST", "ZHA", "ESP32-C6\non/off", "HA state", "PC script"],
         left=Inches(0.52),
         top=Inches(2.0),
@@ -712,7 +792,7 @@ def main() -> int:
         font_size=15,
     )
     add_card(
-        s6,
+        s7,
         Inches(0.9),
         Inches(4.0),
         Inches(5.9),
@@ -727,7 +807,7 @@ def main() -> int:
         body_font_size=15,
     )
     add_card(
-        s6,
+        s7,
         Inches(6.95),
         Inches(4.0),
         Inches(5.85),
@@ -741,13 +821,13 @@ def main() -> int:
         title_font_size=18,
         body_font_size=15,
     )
-    add_slide_number(s6, 6, total)
+    add_slide_number(s7, 7, total)
 
-    # Slide 7
-    s7 = prs.slides.add_slide(blank)
-    add_title(s7, "Fairness, Scope, and Caveats")
+    # Slide 8
+    s8 = prs.slides.add_slide(blank)
+    add_title(s8, "Fairness, Scope, and Caveats")
     add_simple_table(
-        s7,
+        s8,
         Inches(0.8),
         Inches(1.7),
         Inches(12.0),
@@ -764,7 +844,7 @@ def main() -> int:
         body_font_size=14,
     )
     add_card(
-        s7,
+        s8,
         Inches(0.9),
         Inches(5.55),
         Inches(11.8),
@@ -778,13 +858,13 @@ def main() -> int:
         body_font_size=14,
         body_line_spacing=1.0,
     )
-    add_slide_number(s7, 7, total)
+    add_slide_number(s8, 8, total)
 
-    # Slide 8
-    s8 = prs.slides.add_slide(blank)
-    add_title(s8, "Results Overview: Statistics")
+    # Slide 9
+    s9 = prs.slides.add_slide(blank)
+    add_title(s9, "Results Overview: Statistics")
     add_simple_table(
-        s8,
+        s9,
         Inches(0.8),
         Inches(1.75),
         Inches(12.0),
@@ -808,7 +888,7 @@ def main() -> int:
         body_font_size=13,
     )
     add_card(
-        s8,
+        s9,
         Inches(0.9),
         Inches(4.75),
         Inches(3.7),
@@ -820,7 +900,7 @@ def main() -> int:
         body_font_size=15,
     )
     add_card(
-        s8,
+        s9,
         Inches(4.95),
         Inches(4.75),
         Inches(3.7),
@@ -832,7 +912,7 @@ def main() -> int:
         body_font_size=15,
     )
     add_card(
-        s8,
+        s9,
         Inches(9.0),
         Inches(4.75),
         Inches(3.7),
@@ -843,14 +923,14 @@ def main() -> int:
         title_font_size=17,
         body_font_size=15,
     )
-    add_slide_number(s8, 8, total)
+    add_slide_number(s9, 9, total)
 
-    # Slide 9
-    s9 = prs.slides.add_slide(blank)
-    add_title(s9, "CDF View: Typical Response vs Tail")
-    add_picture_fit(s9, assets["latency_cdf"], Inches(0.8), Inches(1.55), Inches(8.05), Inches(5.55), add_border=True)
+    # Slide 10
+    s10 = prs.slides.add_slide(blank)
+    add_title(s10, "CDF View: Typical Response vs Tail")
+    add_picture_fit(s10, assets["latency_cdf"], Inches(0.8), Inches(1.55), Inches(8.05), Inches(5.55), add_border=True)
     add_card(
-        s9,
+        s10,
         Inches(9.15),
         Inches(1.7),
         Inches(3.7),
@@ -865,7 +945,7 @@ def main() -> int:
         body_font_size=15,
     )
     add_card(
-        s9,
+        s10,
         Inches(9.15),
         Inches(3.95),
         Inches(3.7),
@@ -880,7 +960,7 @@ def main() -> int:
         body_font_size=15,
     )
     add_card(
-        s9,
+        s10,
         Inches(9.15),
         Inches(5.98),
         Inches(3.25),
@@ -892,17 +972,17 @@ def main() -> int:
         body_font_size=12,
         body_line_spacing=1.0,
     )
-    add_slide_number(s9, 9, total)
+    add_slide_number(s10, 10, total)
 
-    # Slide 10
-    s10 = prs.slides.add_slide(blank)
-    add_title(s10, "Time-Series View: Where the Outliers Appear")
-    add_picture_fit(s10, assets["latency_mqtt_ts"], Inches(0.8), Inches(1.55), Inches(5.8), Inches(4.4), add_border=True)
-    add_picture_fit(s10, assets["latency_zigbee_ts"], Inches(6.95), Inches(1.55), Inches(5.8), Inches(4.4), add_border=True)
-    add_tag(s10, Inches(2.05), Inches(5.86), "MQTT: mostly low, few spikes", width=Inches(3.1), font_size=12)
-    add_tag(s10, Inches(8.2), Inches(5.86), "Zigbee: several large excursions", width=Inches(3.3), font_size=12)
+    # Slide 11
+    s11 = prs.slides.add_slide(blank)
+    add_title(s11, "Time-Series View: Where the Outliers Appear")
+    add_picture_fit(s11, assets["latency_mqtt_ts"], Inches(0.8), Inches(1.55), Inches(5.8), Inches(4.4), add_border=True)
+    add_picture_fit(s11, assets["latency_zigbee_ts"], Inches(6.95), Inches(1.55), Inches(5.8), Inches(4.4), add_border=True)
+    add_tag(s11, Inches(2.05), Inches(5.86), "MQTT: mostly low, few spikes", width=Inches(3.1), font_size=12)
+    add_tag(s11, Inches(8.2), Inches(5.86), "Zigbee: several large excursions", width=Inches(3.3), font_size=12)
     add_card(
-        s10,
+        s11,
         Inches(0.9),
         Inches(6.38),
         Inches(11.9),
@@ -916,13 +996,13 @@ def main() -> int:
         body_font_size=13,
         body_line_spacing=1.0,
     )
-    add_slide_number(s10, 10, total)
+    add_slide_number(s11, 11, total)
 
-    # Slide 11
-    s11 = prs.slides.add_slide(blank)
-    add_title(s11, "Result Analysis: What the Logs Suggest")
+    # Slide 12
+    s12 = prs.slides.add_slide(blank)
+    add_title(s12, "Result Analysis: What the Logs Suggest")
     add_card(
-        s11,
+        s12,
         Inches(0.9),
         Inches(1.65),
         Inches(3.6),
@@ -937,7 +1017,7 @@ def main() -> int:
         body_font_size=15,
     )
     add_card(
-        s11,
+        s12,
         Inches(4.85),
         Inches(1.65),
         Inches(3.95),
@@ -951,7 +1031,7 @@ def main() -> int:
         body_font_size=15,
     )
     add_card(
-        s11,
+        s12,
         Inches(9.1),
         Inches(1.65),
         Inches(3.2),
@@ -966,7 +1046,7 @@ def main() -> int:
         body_font_size=15,
     )
     add_card(
-        s11,
+        s12,
         Inches(0.9),
         Inches(4.2),
         Inches(5.85),
@@ -982,7 +1062,7 @@ def main() -> int:
         body_font_size=15,
     )
     add_card(
-        s11,
+        s12,
         Inches(6.95),
         Inches(4.2),
         Inches(5.85),
@@ -996,47 +1076,48 @@ def main() -> int:
         title_font_size=18,
         body_font_size=15,
     )
-    add_slide_number(s11, 11, total)
+    add_slide_number(s12, 12, total)
 
-    # Slide 12
-    s12 = prs.slides.add_slide(blank)
-    add_title(s12, "Conclusion & Q&A")
+    # Slide 13
+    s13 = prs.slides.add_slide(blank)
+    add_title(s13, "Conclusion & Q&A")
     add_textbox(
-        s12,
+        s13,
         Inches(1.0),
         Inches(1.55),
         Inches(11.3),
         Inches(0.7),
-        ["Why this benchmark matters for the whole project"],
+        ["Why these results matter for the whole project"],
         font_size=22,
         bold=True,
         color=COLOR_TITLE,
     )
     add_card(
-        s12,
+        s13,
         Inches(1.0),
         Inches(2.2),
         Inches(11.3),
-        Inches(2.35),
+        Inches(2.7),
         "Takeaways",
         [
             "The project moves beyond a working demo because the latency comparison is reproducible and evidence-based.",
+            "The platform now also supports device-aware automation recommendation and reusable blueprints inside Home Assistant.",
             "MQTT and Zigbee are both responsive locally, but they show different distribution profiles.",
             "MQTT is the more predictable control path; Zigbee remains attractive for low-power smart-home devices.",
         ],
         accent=COLOR_ACCENT,
         title_font_size=19,
-        body_font_size=16,
+        body_font_size=15,
     )
     add_card(
-        s12,
+        s13,
         Inches(1.0),
-        Inches(4.95),
+        Inches(5.25),
         Inches(11.3),
         Inches(1.25),
         "Limitations to state clearly in the defense",
         [
-            "This is an end-to-end benchmark on a small deployed system; the Zigbee baseline uses a ZHA on/off endpoint rather than raw radio timing.",
+            "This is an end-to-end benchmark on a small deployed system; the Zigbee baseline uses a ZHA on/off endpoint rather than raw radio timing; some recommendation cards remain installation-specific rather than fully generic blueprints.",
         ],
         accent=COLOR_TITLE,
         title_font_size=17,
@@ -1044,19 +1125,19 @@ def main() -> int:
         body_line_spacing=1.0,
     )
     add_textbox(
-        s12,
+        s13,
         Inches(1.0),
-        Inches(6.05),
-        Inches(11.3),
-        Inches(0.9),
-        ["Thank you!", "Questions?"],
-        font_size=40,
+        Inches(6.45),
+        Inches(11.0),
+        Inches(0.45),
+        ["Thank you! Questions?"],
+        font_size=28,
         bold=True,
         color=COLOR_TITLE,
         align=PP_ALIGN.CENTER,
         line_spacing=1.0,
     )
-    add_slide_number(s12, 12, total)
+    add_slide_number(s13, 13, total)
 
     out_path = ROOT / "PPT" / "Final_Defense_Presentation.pptx"
     prs.save(str(out_path))

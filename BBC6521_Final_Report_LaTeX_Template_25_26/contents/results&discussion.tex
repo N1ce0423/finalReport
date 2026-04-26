@@ -62,7 +62,7 @@ functional targets of the project were achieved.
 Figure~\ref{fig:homeassistant_dashboard} presents the Home Assistant control panel used to monitor
 the integrated smart home entities in the final system.
 
-\begin{figure}[htbp]
+\begin{figure}[H]
     \centering
     \includegraphics[width=0.86\textwidth]{figures/HomeAssistant控制面板.png}
     \caption{Home Assistant dashboard used for local monitoring and control of the implemented system.}
@@ -72,12 +72,12 @@ the integrated smart home entities in the final system.
 Table~\ref{tab:functional_verification} summarizes the main functional verification outcomes across
 the implemented subsystems.
 
-{\footnotesize
-\setlength{\tabcolsep}{4pt}
-\renewcommand{\arraystretch}{1.2}
-\begin{table}[htbp]
+\begin{table}[H]
     \centering
-    \begin{tabular}{|p{3.3cm}|p{4.6cm}|p{4.5cm}|}
+    \footnotesize
+    \setlength{\tabcolsep}{4pt}
+    \renewcommand{\arraystretch}{1.2}
+    \begin{tabular}{|>{\raggedright\arraybackslash}p{3.3cm}|>{\raggedright\arraybackslash}p{4.6cm}|>{\raggedright\arraybackslash}p{4.5cm}|}
         \hline
         \textbf{Subsystem / stage} & \textbf{Observed result} & \textbf{Interpretation} \\
         \hline
@@ -91,11 +91,12 @@ the implemented subsystems.
         \hline
         Dashboard and monitoring & Entities were visible in Lovelace and usable for local monitoring. & Completed the end-to-end sensing-to-visualization pipeline. \\
         \hline
+        Automation recommendation interface & Device-type combinations were matched to predefined automation suggestions and reusable blueprints. & Extended the platform from local rule execution to guided automation authoring. \\
+        \hline
     \end{tabular}
     \caption{Summary of the main functional verification results.}
     \label{tab:functional_verification}
 \end{table}
-}
 
 \subsection{Home Automation Scenario and Behaviour}
 \subsubsection{Automation Scenario Definition}
@@ -170,6 +171,23 @@ zbTempSensor.setTemperature(temperature);
 zbTempSensor.setHumidity(humidity);
 \end{lstlisting}
 
+\subsubsection{Verification of the Recommendation Workflow}
+The extended automation interface also behaved as intended. Once devices were registered in Home
+Assistant, the Automation Advisor panel classified available entity combinations and displayed
+matching suggestions without requiring protocol-specific manual filtering by the user. In practical
+terms, the same entity model that supported local automation execution was reused to support
+automation authoring assistance. This is an important result because it shows that the project
+moved beyond demonstrating one hard-coded rule and toward a reusable automation design workflow.
+
+The verified recommendation set included motion-triggered lighting, motion-triggered relay
+control, opening-sensor notification, temperature-threshold control, humidity-threshold control,
+combined temperature/humidity control, and home/away mode suggestions. In addition, more
+deployment-specific suggestions such as Tasmota temperature/humidity plus fan/OLED coordination and
+window-open climate pause could be presented when the corresponding entity patterns were detected.
+This demonstrated that entity abstraction in Home Assistant can support not only execution of
+automation rules, but also structured recommendation of new rules based on the active device
+inventory.
+
 \subsubsection{Significance for Household Automation}
 The significance of this result lies in the fact that it delivers practical household automation
 rather than simple telemetry collection. Because sensing, message transport, entity
@@ -178,7 +196,9 @@ avoided dependence on cloud services or external application servers. This made 
 suitable for domestic use cases that require timely reaction and predictable behaviour. It also
 improved privacy, because sensitive environmental and behavioural data did not need to leave the
 home network in order for automation to function. From a practical perspective, the project
-therefore implemented real smart home automation rather than merely local data storage.
+therefore implemented real smart home automation rather than merely local data storage. The added
+recommendation workflow further improved practical usability by reducing the effort required to
+translate an installed device mix into reusable automation templates.
 
 \subsection{Advantages of Dual-Protocol Integration: Wi-Fi MQTT and Zigbee}
 A major result of this project is that the home automation platform was not limited to a single
@@ -350,7 +370,7 @@ the final part of the CDF reveals a clearer separation: the MQTT dataset reaches
 earlier, whereas the Zigbee curve extends further to the right because of a small number of
 multi-second samples.
 
-\begin{figure}[htbp]
+\begin{figure}[H]
     \centering
     \includegraphics[width=0.90\textwidth]{figures/latency_compare_cdf.jpg}
     \caption{CDF comparison of the baseline MQTT RTT dataset and the Zigbee ZHA on/off dataset.}
@@ -379,20 +399,21 @@ the lower part of the graph. The Zigbee trace, by contrast, shows several much l
 approaching $3$~s. The time-series view therefore complements the CDF by showing that the Zigbee
 path was usually responsive, yet more vulnerable to occasional severe delay events.
 
-\begin{figure}[htbp]
-    \centering
-    \subfigure[MQTT baseline RTT over 300 sequential trials.]{
-        \includegraphics[width=0.48\textwidth]{figures/latency_mqtt_timeseries.jpg}
-    }
-    \hfill
-    \subfigure[Zigbee ZHA on/off RTT over 300 sequential trials.]{
-        \includegraphics[width=0.48\textwidth]{figures/latency_zigbee_timeseries.jpg}
-    }
-    \caption{Trial-by-trial latency traces for the two baseline datasets.}
-    \label{fig:latency_timeseries}
-\end{figure}
-
 \subsubsection{Interpretation for Local Automation}
+\begin{figure}[H]
+	\centering
+	\subfigure[MQTT baseline RTT over 300 sequential trials.]{
+		\includegraphics[width=0.90\textwidth]{figures/latency_mqtt_timeseries.jpg}
+	}
+	
+	\vspace{0.8em}
+	
+	\subfigure[Zigbee ZHA on/off RTT over 300 sequential trials.]{
+		\includegraphics[width=0.90\textwidth]{figures/latency_zigbee_timeseries.jpg}
+	}
+	\caption{Trial-by-trial latency traces for the two baseline datasets.}
+	\label{fig:latency_timeseries}
+\end{figure}
 This pattern is important for understanding the role of each protocol in the final platform. The
 MQTT path on the powered ESP8266 node offered more predictable response and therefore aligned well
 with time-sensitive control and debugging tasks. The Zigbee path remained sufficiently responsive

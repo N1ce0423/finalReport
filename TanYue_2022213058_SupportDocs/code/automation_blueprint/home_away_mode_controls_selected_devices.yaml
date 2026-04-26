@@ -1,0 +1,59 @@
+blueprint:
+  name: Home away mode controls selected devices
+  description: Turn selected devices off when a person leaves home and turn them back on when that person returns home.
+  domain: automation
+  author: Codex
+  input:
+    person_entity:
+      name: Person
+      selector:
+        entity:
+          filter:
+            - domain: person
+    controlled_target:
+      name: Devices to control
+      selector:
+        target:
+    away_delay:
+      name: Delay before turning devices off
+      description: Time to wait after leaving home before the selected devices are turned off.
+      default: 60
+      selector:
+        number:
+          min: 0
+          max: 3600
+          unit_of_measurement: seconds
+
+variables:
+  person_entity: !input person_entity
+
+mode: restart
+max_exceeded: silent
+
+triggers:
+  - trigger: state
+    entity_id: !input person_entity
+    from: "home"
+    id: leaving_home
+  - trigger: state
+    entity_id: !input person_entity
+    to: "home"
+    id: arriving_home
+
+actions:
+  - choose:
+      - conditions:
+          - condition: trigger
+            id: leaving_home
+        sequence:
+          - delay: !input away_delay
+          - condition: template
+            value_template: "{{ states(person_entity) != 'home' }}"
+          - action: homeassistant.turn_off
+            target: !input controlled_target
+      - conditions:
+          - condition: trigger
+            id: arriving_home
+        sequence:
+          - action: homeassistant.turn_on
+            target: !input controlled_target
